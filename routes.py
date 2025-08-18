@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 from flask import render_template, request, redirect, url_for, flash, abort, jsonify
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
@@ -26,7 +27,7 @@ def inject_search_form():
 def before_request():
     """Update last seen time for authenticated users"""
     if current_user.is_authenticated:
-        current_user.last_seen = db.datetime.utcnow()
+        current_user.last_seen = datetime.utcnow()
         db.session.commit()
 
 @app.route('/')

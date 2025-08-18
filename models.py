@@ -27,7 +27,7 @@ class User(UserMixin, db.Model):
     posts = db.relationship('Post', backref='author', lazy='dynamic', cascade='all, delete-orphan')
     likes = db.relationship('Like', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     comments = db.relationship('Comment', backref='author', lazy='dynamic', cascade='all, delete-orphan')
-    notifications = db.relationship('Notification', backref='user', lazy='dynamic', cascade='all, delete-orphan')
+    notifications = db.relationship('Notification', foreign_keys='Notification.user_id', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     
     # Self-referential many-to-many relationship for followers
     followed = db.relationship(
@@ -81,6 +81,12 @@ class User(UserMixin, db.Model):
     
     def post_count(self):
         return self.posts.count()
+    
+    def unread_notifications_count(self):
+        return self.notifications.filter_by(is_read=False).count()
+    
+    def has_liked_post(self, post):
+        return self.likes.filter_by(post_id=post.id).first() is not None
 
 class Post(db.Model):
     id = db.Column(db.Integer, primary_key=True)

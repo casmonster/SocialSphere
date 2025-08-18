@@ -2,247 +2,364 @@
 
 {% block content %}
 {% if current_user.is_authenticated %}
-<div class="row">
-    <!-- Main Feed -->
-    <div class="col-lg-8">
-        <!-- Create Post Card -->
-        <div class="card mb-4">
-            <div class="card-body">
-                <div class="d-flex">
+    <!-- Welcome Section -->
+    <div class="mb-8">
+        <div class="glass-morphism rounded-3xl p-8 text-center card-3d">
+            <div class="space-y-4">
+                <div class="flex justify-center">
+                    <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center animate-float">
+                        <i class="fas fa-rocket text-white text-3xl"></i>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-bold text-gradient">Welcome back, {{ current_user.username }}!</h2>
+                <p class="text-gray-600 dark:text-gray-300 text-lg">Share your thoughts and connect with friends</p>
+                <a href="{{ url_for('create_post') }}" class="inline-flex items-center px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+                    <i class="fas fa-plus mr-2"></i>Create New Post
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Left Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Profile Card -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <div class="text-center space-y-4">
+                    <div class="relative">
+                        {% if current_user.avatar_filename %}
+                        <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar_filename) }}" 
+                             class="w-20 h-20 rounded-full mx-auto border-4 border-white/30 shadow-lg object-cover" alt="Avatar">
+                        {% else %}
+                        <div class="w-20 h-20 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full mx-auto border-4 border-white/30 shadow-lg flex items-center justify-center">
+                            <i class="fas fa-user text-white text-2xl"></i>
+                        </div>
+                        {% endif %}
+                        <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.get_full_name() }}</h3>
+                        <p class="text-gray-500 text-sm">@{{ current_user.username }}</p>
+                        <div class="grid grid-cols-3 gap-4 mt-4">
+                            <div class="text-center">
+                                <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.post_count() }}</div>
+                                <div class="text-xs text-gray-500">Posts</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.follower_count() }}</div>
+                                <div class="text-xs text-gray-500">Followers</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.following_count() }}</div>
+                                <div class="text-xs text-gray-500">Following</div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('profile', username=current_user.username) }}" 
+                       class="inline-flex items-center px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full hover:bg-white/30 transition-all duration-300 btn-3d">
+                        <i class="fas fa-user mr-2"></i>View Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <h3 class="font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                    <i class="fas fa-bolt text-yellow-500 mr-2"></i>Quick Actions
+                </h3>
+                <div class="space-y-2">
+                    <a href="{{ url_for('create_post') }}" class="flex items-center p-3 rounded-xl hover:bg-white/20 transition-all duration-300 btn-3d group">
+                        <i class="fas fa-plus text-blue-500 mr-3 group-hover:scale-110 transition-transform"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Create Post</span>
+                    </a>
+                    <a href="{{ url_for('explore') }}" class="flex items-center p-3 rounded-xl hover:bg-white/20 transition-all duration-300 btn-3d group">
+                        <i class="fas fa-compass text-green-500 mr-3 group-hover:scale-110 transition-transform"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Explore</span>
+                    </a>
+                    <a href="{{ url_for('edit_profile') }}" class="flex items-center p-3 rounded-xl hover:bg-white/20 transition-all duration-300 btn-3d group">
+                        <i class="fas fa-edit text-orange-500 mr-3 group-hover:scale-110 transition-transform"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Edit Profile</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Feed -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Create Post Card -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <div class="flex items-center space-x-4">
                     {% if current_user.avatar_filename %}
                     <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar_filename) }}" 
-                         class="rounded-circle me-3" width="50" height="50" alt="Avatar">
+                         class="w-12 h-12 rounded-full object-cover border-2 border-white/30" alt="Avatar">
                     {% else %}
-                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3" 
-                         style="width: 50px; height: 50px;">
+                    <div class="w-12 h-12 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center border-2 border-white/30">
                         <i class="fas fa-user text-white"></i>
                     </div>
                     {% endif %}
-                    <div class="flex-grow-1">
-                        <a href="{{ url_for('create_post') }}" class="btn btn-outline-secondary w-100 text-start">
-                            What's on your mind, {{ current_user.username }}?
-                        </a>
-                    </div>
+                    <a href="{{ url_for('create_post') }}" class="flex-1 px-6 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-gray-600 dark:text-gray-400 hover:bg-white/30 transition-all duration-300 btn-3d">
+                        What's on your mind, {{ current_user.username }}?
+                    </a>
                 </div>
             </div>
-        </div>
-
-        <!-- Posts Feed -->
-        {% if posts and posts.items %}
-        {% for post in posts.items %}
-        <div class="card mb-4 post-card">
-            <div class="card-body">
-                <!-- Post Header -->
-                <div class="d-flex mb-3">
-                    {% if post.author.avatar_filename %}
-                    <img src="{{ url_for('static', filename='uploads/avatars/' + post.author.avatar_filename) }}" 
-                         class="rounded-circle me-3" width="50" height="50" alt="Avatar">
-                    {% else %}
-                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3" 
-                         style="width: 50px; height: 50px;">
-                        <i class="fas fa-user text-white"></i>
+            
+            {% if posts and posts.items %}
+                {% for post in posts.items %}
+                <div class="glass-morphism rounded-2xl overflow-hidden card-3d hover:shadow-2xl transition-all duration-300">
+                    <!-- Post Header -->
+                    <div class="p-6 border-b border-white/20">
+                        <div class="flex items-center space-x-3">
+                            {% if post.author.avatar_filename %}
+                            <img src="{{ url_for('static', filename='uploads/avatars/' + post.author.avatar_filename) }}" 
+                                 class="w-12 h-12 rounded-full object-cover border-2 border-white/30" alt="Avatar">
+                            {% else %}
+                            <div class="w-12 h-12 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center border-2 border-white/30">
+                                <i class="fas fa-user text-white"></i>
+                            </div>
+                            {% endif %}
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800 dark:text-gray-200">
+                                    <a href="{{ url_for('profile', username=post.author.username) }}" class="hover:text-blue-500 transition-colors">
+                                        {{ post.author.get_full_name() }}
+                                    </a>
+                                </h4>
+                                <p class="text-gray-500 text-sm">@{{ post.author.username }} • {{ post.created_at.strftime('%b %d, %Y at %I:%M %p') }}</p>
+                            </div>
+                        </div>
                     </div>
-                    {% endif %}
-                    <div class="flex-grow-1">
-                        <h6 class="mb-0">
-                            <a href="{{ url_for('profile', username=post.author.username) }}" 
-                               class="text-decoration-none fw-bold">{{ post.author.get_full_name() }}</a>
-                        </h6>
-                        <small class="text-muted">@{{ post.author.username }} • {{ post.created_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                    
+                    <!-- Post Content -->
+                    <div class="p-6">
+                        <p class="text-gray-700 dark:text-gray-300 mb-4">{{ post.content }}</p>
+                        {% if post.image_filename %}
+                        <img src="{{ url_for('static', filename='uploads/posts/' + post.image_filename) }}" 
+                             class="w-full rounded-xl object-cover max-h-96" alt="Post image">
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Post Actions -->
+                    <div class="p-6 border-t border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <!-- Like Button -->
+                                <button type="button" class="flex items-center space-x-2 px-4 py-2 rounded-full hover:bg-white/20 transition-all duration-300 btn-3d group like-btn" 
+                                        data-post-id="{{ post.id }}" 
+                                        {% if post.is_liked_by(current_user) %}data-liked="true"{% endif %}>
+                                    <i class="fas fa-heart {% if post.is_liked_by(current_user) %}text-red-500{% else %}text-gray-500{% endif %} group-hover:scale-125 transition-transform"></i>
+                                    <span class="text-gray-600 dark:text-gray-400 like-count">{{ post.like_count() }}</span>
+                                </button>
+                                
+                                <!-- Comment Button -->
+                                <a href="{{ url_for('post_detail', id=post.id) }}" class="flex items-center space-x-2 px-4 py-2 rounded-full hover:bg-white/20 transition-all duration-300 btn-3d group">
+                                    <i class="fas fa-comment text-gray-500 group-hover:text-blue-500 group-hover:scale-125 transition-all"></i>
+                                    <span class="text-gray-600 dark:text-gray-400">{{ post.comment_count() }}</span>
+                                </a>
+                            </div>
+                            
+                            <a href="{{ url_for('post_detail', id=post.id) }}" class="text-gray-500 hover:text-blue-500 transition-colors text-sm">
+                                View details →
+                            </a>
+                        </div>
                     </div>
                 </div>
-
-                <!-- Post Content -->
-                <p class="card-text">{{ post.content }}</p>
-
-                <!-- Post Image -->
-                {% if post.image_filename %}
-                <div class="mb-3">
-                    <img src="{{ url_for('static', filename='uploads/posts/' + post.image_filename) }}" 
-                         class="img-fluid rounded" alt="Post image" style="max-height: 500px; width: auto;">
-                </div>
-                {% endif %}
-
-                <!-- Post Actions -->
-                <div class="d-flex justify-content-between align-items-center">
-                    <div class="btn-group" role="group">
-                        <button type="button" class="btn btn-sm btn-outline-primary like-btn" 
-                                data-post-id="{{ post.id }}" 
-                                {% if post.is_liked_by(current_user) %}data-liked="true"{% endif %}>
-                            <i class="fas fa-heart {% if post.is_liked_by(current_user) %}text-danger{% endif %}"></i>
-                            <span class="like-count">{{ post.like_count() }}</span>
-                        </button>
-                        <a href="{{ url_for('post_detail', id=post.id) }}" class="btn btn-sm btn-outline-secondary">
-                            <i class="fas fa-comment"></i> {{ post.comment_count() }}
-                        </a>
-                    </div>
-                    <small class="text-muted">
-                        <a href="{{ url_for('post_detail', id=post.id) }}" class="text-decoration-none">
-                            View details
-                        </a>
-                    </small>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-
-        <!-- Pagination -->
-        {% if posts.pages > 1 %}
-        <nav aria-label="Posts pagination">
-            <ul class="pagination justify-content-center">
-                {% if posts.has_prev %}
-                <li class="page-item">
-                    <a class="page-link" href="{{ url_for('index', page=posts.prev_num) }}">Previous</a>
-                </li>
-                {% endif %}
-                
-                {% for page_num in posts.iter_pages() %}
-                {% if page_num %}
-                {% if page_num != posts.page %}
-                <li class="page-item">
-                    <a class="page-link" href="{{ url_for('index', page=page_num) }}">{{ page_num }}</a>
-                </li>
-                {% else %}
-                <li class="page-item active">
-                    <span class="page-link">{{ page_num }}</span>
-                </li>
-                {% endif %}
-                {% else %}
-                <li class="page-item disabled">
-                    <span class="page-link">...</span>
-                </li>
-                {% endif %}
                 {% endfor %}
-                
-                {% if posts.has_next %}
-                <li class="page-item">
-                    <a class="page-link" href="{{ url_for('index', page=posts.next_num) }}">Next</a>
-                </li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% endif %}
-        {% else %}
-        <div class="card">
-            <div class="card-body text-center py-5">
-                <i class="fas fa-users fa-3x text-muted mb-3"></i>
-                <h5>Welcome to SocialHub!</h5>
-                <p class="text-muted">Follow some users to see their posts in your feed, or check out the explore page to discover new content.</p>
-                <a href="{{ url_for('explore') }}" class="btn btn-primary">Explore Posts</a>
-            </div>
-        </div>
-        {% endif %}
-    </div>
 
-    <!-- Sidebar -->
-    <div class="col-lg-4">
-        <!-- Profile Summary -->
-        <div class="card mb-4">
-            <div class="card-body text-center">
-                {% if current_user.avatar_filename %}
-                <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar_filename) }}" 
-                     class="rounded-circle mb-3" width="80" height="80" alt="Avatar">
-                {% else %}
-                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto mb-3" 
-                     style="width: 80px; height: 80px;">
-                    <i class="fas fa-user fa-2x text-white"></i>
+                <!-- Pagination -->
+                {% if posts.pages > 1 %}
+                <div class="flex justify-center">
+                    <nav class="flex items-center space-x-2">
+                        {% if posts.has_prev %}
+                        <a href="{{ url_for('index', page=posts.prev_num) }}" 
+                           class="px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 btn-3d">
+                            Previous
+                        </a>
+                        {% endif %}
+                        
+                        {% for page_num in posts.iter_pages() %}
+                        {% if page_num %}
+                        {% if page_num != posts.page %}
+                        <a href="{{ url_for('index', page=page_num) }}" 
+                           class="px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 btn-3d">
+                            {{ page_num }}
+                        </a>
+                        {% else %}
+                        <span class="px-4 py-2 bg-blue-500 text-white rounded-lg">{{ page_num }}</span>
+                        {% endif %}
+                        {% else %}
+                        <span class="px-4 py-2 text-gray-500">...</span>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if posts.has_next %}
+                        <a href="{{ url_for('index', page=posts.next_num) }}" 
+                           class="px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 btn-3d">
+                            Next
+                        </a>
+                        {% endif %}
+                    </nav>
                 </div>
                 {% endif %}
-                <h6 class="card-title">{{ current_user.get_full_name() }}</h6>
-                <p class="text-muted">@{{ current_user.username }}</p>
-                <div class="row text-center">
-                    <div class="col-4">
-                        <strong>{{ current_user.post_count() }}</strong>
-                        <small class="d-block text-muted">Posts</small>
+            {% else %}
+                <div class="glass-morphism rounded-2xl p-12 text-center card-3d">
+                    <div class="space-y-6">
+                        <div class="w-24 h-24 bg-gradient-to-br from-gray-300 to-gray-500 rounded-full mx-auto flex items-center justify-center animate-bounce-gentle">
+                            <i class="fas fa-users text-white text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-2">Welcome to SocialHub!</h3>
+                            <p class="text-gray-600 dark:text-gray-400">Follow some users to see their posts in your feed, or check out the explore page to discover new content.</p>
+                        </div>
+                        <a href="{{ url_for('explore') }}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+                            <i class="fas fa-compass mr-2"></i>Explore Posts
+                        </a>
                     </div>
-                    <div class="col-4">
-                        <strong>{{ current_user.follower_count() }}</strong>
-                        <small class="d-block text-muted">Followers</small>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Trending/Stats -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <h3 class="font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                    <i class="fas fa-chart-line text-green-500 mr-2"></i>Your Activity
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-edit text-white text-xs"></i>
+                            </div>
+                            <span class="text-gray-700 dark:text-gray-300 text-sm">Posts Created</span>
+                        </div>
+                        <span class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.post_count() }}</span>
                     </div>
-                    <div class="col-4">
-                        <strong>{{ current_user.following_count() }}</strong>
-                        <small class="d-block text-muted">Following</small>
+                    <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-users text-white text-xs"></i>
+                            </div>
+                            <span class="text-gray-700 dark:text-gray-300 text-sm">Connections</span>
+                        </div>
+                        <span class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.following_count() }}</span>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- Quick Actions -->
-        <div class="card">
-            <div class="card-header">
-                <h6 class="mb-0">Quick Actions</h6>
-            </div>
-            <div class="list-group list-group-flush">
-                <a href="{{ url_for('create_post') }}" class="list-group-item list-group-item-action">
-                    <i class="fas fa-plus text-primary me-2"></i>Create New Post
-                </a>
-                <a href="{{ url_for('explore') }}" class="list-group-item list-group-item-action">
-                    <i class="fas fa-compass text-success me-2"></i>Explore Posts
-                </a>
-                <a href="{{ url_for('edit_profile') }}" class="list-group-item list-group-item-action">
-                    <i class="fas fa-edit text-warning me-2"></i>Edit Profile
-                </a>
-            </div>
-        </div>
     </div>
-</div>
+
 {% else %}
-<!-- Landing Page for Non-authenticated Users -->
-<div class="hero-section text-center py-5">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6">
-                <h1 class="display-4 fw-bold text-primary mb-4">Welcome to SocialHub</h1>
-                <p class="lead mb-4">Connect with friends, share your thoughts, and discover amazing content in our vibrant social community.</p>
-                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
-                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4 me-md-2">
-                        <i class="fas fa-user-plus me-2"></i>Join Now
-                    </a>
-                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg px-4">
-                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
-                    </a>
+    <!-- Landing Page for Non-authenticated Users -->
+    <div class="space-y-16">
+        <!-- Hero Section -->
+        <div class="relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="space-y-4">
+                        <h1 class="text-5xl lg:text-6xl font-bold text-gradient leading-tight">
+                            Welcome to SocialHub
+                        </h1>
+                        <p class="text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
+                            Connect with friends, share your thoughts, and discover amazing content in our vibrant social community.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="{{ url_for('register') }}" class="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d text-center">
+                            <i class="fas fa-user-plus mr-2"></i>Join Now
+                        </a>
+                        <a href="{{ url_for('login') }}" class="px-8 py-4 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-full hover:border-blue-500 hover:text-blue-500 transform hover:-translate-y-1 transition-all duration-300 btn-3d text-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                        </a>
+                    </div>
                 </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="text-center">
-                    <i class="fas fa-users fa-10x text-primary opacity-75"></i>
+                <div class="relative perspective-1000">
+                    <div class="w-80 h-80 mx-auto transform-gpu rotate-y-12 rotate-x-12 card-3d">
+                        <div class="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 rounded-3xl shadow-2xl transform-gpu rotate-y-6 rotate-x-6 animate-float">
+                            <div class="w-full h-full bg-gradient-to-tr from-blue-300 to-purple-500 rounded-3xl flex items-center justify-center transform translate-z-4">
+                                <i class="fas fa-users text-white text-8xl"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Features Section -->
-<div class="container py-5">
-    <div class="row text-center">
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body">
-                    <i class="fas fa-share-alt fa-3x text-primary mb-3"></i>
-                    <h5 class="card-title">Share & Connect</h5>
-                    <p class="card-text">Share your thoughts, photos, and experiences with friends and followers.</p>
-                </div>
+        <!-- Features Section -->
+        <div class="space-y-12">
+            <div class="text-center space-y-4">
+                <h2 class="text-4xl font-bold text-gray-800 dark:text-gray-200">Why Choose SocialHub?</h2>
             </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body">
-                    <i class="fas fa-heart fa-3x text-danger mb-3"></i>
-                    <h5 class="card-title">Like & Comment</h5>
-                    <p class="card-text">Engage with content through likes, comments, and meaningful conversations.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-morphism rounded-2xl p-8 text-center card-3d hover:shadow-2xl transition-all duration-300 group">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-share-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">Share & Connect</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Share your thoughts, photos, and experiences with friends and followers.</p>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-body">
-                    <i class="fas fa-compass fa-3x text-success mb-3"></i>
-                    <h5 class="card-title">Discover & Explore</h5>
-                    <p class="card-text">Find new people to follow and discover trending content in your community.</p>
+                
+                <div class="glass-morphism rounded-2xl p-8 text-center card-3d hover:shadow-2xl transition-all duration-300 group">
+                    <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-heart text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">Like & Comment</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Engage with content through likes, comments, and meaningful conversations.</p>
+                </div>
+                
+                <div class="glass-morphism rounded-2xl p-8 text-center card-3d hover:shadow-2xl transition-all duration-300 group">
+                    <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-compass text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">Discover & Explore</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Find new people to follow and discover trending content in your community.</p>
                 </div>
             </div>
         </div>
     </div>
-</div>
 {% endif %}
+
+<script>
+// Like functionality
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.like-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const postId = this.dataset.postId;
+            const isLiked = this.dataset.liked === 'true';
+            const heartIcon = this.querySelector('i');
+            const likeCount = this.querySelector('.like-count');
+            
+            fetch(`/like_post/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update like count
+                    likeCount.textContent = data.like_count;
+                    
+                    // Update heart icon and state
+                    if (data.liked) {
+                        heartIcon.classList.remove('text-gray-500');
+                        heartIcon.classList.add('text-red-500');
+                        this.dataset.liked = 'true';
+                    } else {
+                        heartIcon.classList.remove('text-red-500');
+                        heartIcon.classList.add('text-gray-500');
+                        this.dataset.liked = 'false';
+                    }
+                    
+                    // Add animation
+                    heartIcon.classList.add('animate-pulse');
+                    setTimeout(() => heartIcon.classList.remove('animate-pulse'), 500);
+                }
+            });
+        });
+    });
+});
+</script>
 {% endblock %}
