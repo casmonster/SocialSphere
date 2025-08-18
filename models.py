@@ -96,9 +96,15 @@ class Post(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     
+    # Reshare functionality
+    original_post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=True)
+    is_reshare = db.Column(db.Boolean, default=False)
+    reshare_comment = db.Column(db.Text)  # Optional comment when resharing
+    
     # Relationships
     likes = db.relationship('Like', backref='post', lazy='dynamic', cascade='all, delete-orphan')
     comments = db.relationship('Comment', backref='post', lazy='dynamic', cascade='all, delete-orphan')
+    reshares = db.relationship('Post', backref=db.backref('original_post', remote_side=[id]), lazy='dynamic', cascade='all, delete-orphan')
     
     def like_count(self):
         return self.likes.count()
@@ -110,6 +116,20 @@ class Post(db.Model):
         if not user.is_authenticated:
             return False
         return self.likes.filter_by(user_id=user.id).first() is not None
+    
+    def reshare_count(self):
+        return self.reshares.count()
+    
+    def is_reshared_by(self, user):
+        if not user.is_authenticated:
+            return False
+        return self.reshares.filter_by(user_id=user.id).first() is not None
+    
+    def get_display_post(self):
+        """Returns the original post if this is a reshare, otherwise returns self"""
+        if self.is_reshare and self.original_post:
+            return self.original_post
+        return self
 
 class Like(db.Model):
     id = db.Column(db.Integer, primary_key=True)

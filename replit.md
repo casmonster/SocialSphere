@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a Flask-based social media platform called "SocialHub" that provides core social networking features including user profiles, posts, likes, comments, following/followers system, notifications, and real-time interactions. The platform allows users to create accounts, share posts with optional images, interact with other users' content, and build social connections.
+This is a Flask-based social media platform called "SocialHub" that provides comprehensive social networking features including user profiles, posts with image uploads, likes, comments, reshares/reposts, following/followers system, notifications, and real-time interactions. The platform now features a public feed where all users can see and interact with posts regardless of follow status, making it a true public social media experience with modern Tailwind CSS styling and 3D effects.
 
 ## User Preferences
 
@@ -48,9 +48,11 @@ Preferred communication style: Simple, everyday language.
 - Follow/unfollow system with bidirectional relationships
 - Post creation with text content and optional image attachments
 - Like and comment system with real-time count updates
-- Notification system for social interactions (likes, comments, follows)
+- **Reshare/Repost functionality** with proper attribution and counts
+- **Public feed** where all users can see and interact with posts
+- Notification system for social interactions (likes, comments, follows, reshares)
 - User search and discovery functionality
-- Personalized feed showing posts from followed users
+- Real-time interaction updates via JavaScript/AJAX
 
 ### UI/UX Design
 - Responsive design supporting mobile and desktop devices

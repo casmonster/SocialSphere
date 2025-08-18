@@ -32,10 +32,11 @@ def before_request():
 
 @app.route('/')
 def index():
-    """Home page with feed for authenticated users, landing page for others"""
+    """Home page with public feed for all users"""
     if current_user.is_authenticated:
         page = request.args.get('page', 1, type=int)
-        posts = current_user.followed_posts().paginate(
+        # Show all public posts, not just followed posts
+        posts = Post.query.order_by(Post.created_at.desc()).paginate(
             page=page, per_page=10, error_out=False)
         return render_template('index.html', posts=posts)
     return render_template('index.html')
@@ -198,9 +199,56 @@ def toggle_like(post_id):
     db.session.commit()
     
     return jsonify({
-        'status': 'success',
-        'action': action,
+        'success': True,
+        'liked': action == 'liked',
         'like_count': post.like_count()
+    })
+
+@app.route('/reshare/<int:post_id>', methods=['POST'])
+@login_required
+def reshare_post(post_id):
+    """Reshare a post"""
+    original_post = Post.query.get_or_404(post_id)
+    
+    # Check if user already reshared this post
+    existing_reshare = Post.query.filter_by(
+        user_id=current_user.id, 
+        original_post_id=post_id, 
+        is_reshare=True
+    ).first()
+    
+    if existing_reshare:
+        # Remove reshare
+        db.session.delete(existing_reshare)
+        action = 'unreshared'
+    else:
+        # Create reshare
+        reshare = Post(
+            content="",  # Empty content for pure reshare
+            user_id=current_user.id,
+            original_post_id=post_id,
+            is_reshare=True
+        )
+        db.session.add(reshare)
+        action = 'reshared'
+        
+        # Create notification for original post author (if not self-reshare)
+        if original_post.author != current_user:
+            notification = Notification(
+                user_id=original_post.user_id,
+                type='reshare',
+                message=f'{current_user.username} reshared your post',
+                related_user_id=current_user.id,
+                related_post_id=post_id
+            )
+            db.session.add(notification)
+    
+    db.session.commit()
+    
+    return jsonify({
+        'success': True,
+        'reshared': action == 'reshared',
+        'reshare_count': original_post.reshare_count()
     })
 
 @app.route('/comment/<int:post_id>', methods=['POST'])
