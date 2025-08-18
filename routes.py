@@ -1,0 +1,335 @@
+import os
+from flask import render_template, request, redirect, url_for, flash, abort, jsonify
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from werkzeug.utils import secure_filename
+from app import app, db
+from models import User, Post, Like, Comment, Notification
+from forms import RegistrationForm, LoginForm, EditProfileForm, PostForm, CommentForm, SearchForm
+from utils import save_avatar, save_post_image
+
+# Initialize Flask-Login
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+login_manager.login_message_category = 'info'
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+@app.context_processor
+def inject_search_form():
+    """Make search form available in all templates"""
+    return dict(search_form=SearchForm())
+
+@app.before_request
+def before_request():
+    """Update last seen time for authenticated users"""
+    if current_user.is_authenticated:
+        current_user.last_seen = db.datetime.utcnow()
+        db.session.commit()
+
+@app.route('/')
+def index():
+    """Home page with feed for authenticated users, landing page for others"""
+    if current_user.is_authenticated:
+        page = request.args.get('page', 1, type=int)
+        posts = current_user.followed_posts().paginate(
+            page=page, per_page=10, error_out=False)
+        return render_template('index.html', posts=posts)
+    return render_template('index.html')
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    """User registration"""
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+    
+    form = RegistrationForm()
+    if form.validate_on_submit():
+        user = User(
+            username=form.username.data,
+            email=form.email.data.lower(),
+            first_name=form.first_name.data,
+            last_name=form.last_name.data
+        )
+        user.set_password(form.password.data)
+        db.session.add(user)
+        db.session.commit()
+        
+        flash('Registration successful! You can now sign in.', 'success')
+        return redirect(url_for('login'))
+    
+    return render_template('register.html', form=form)
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    """User login"""
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+    
+    form = LoginForm()
+    if form.validate_on_submit():
+        # Try to find user by username or email
+        user = User.query.filter(
+            (User.username == form.username_or_email.data) |
+            (User.email == form.username_or_email.data.lower())
+        ).first()
+        
+        if user and user.check_password(form.password.data):
+            login_user(user)
+            next_page = request.args.get('next')
+            flash(f'Welcome back, {user.username}!', 'success')
+            return redirect(next_page) if next_page else redirect(url_for('index'))
+        else:
+            flash('Invalid username/email or password', 'danger')
+    
+    return render_template('login.html', form=form)
+
+@app.route('/logout')
+@login_required
+def logout():
+    """User logout"""
+    logout_user()
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('index'))
+
+@app.route('/profile/<username>')
+def profile(username):
+    """User profile page"""
+    user = User.query.filter_by(username=username).first_or_404()
+    page = request.args.get('page', 1, type=int)
+    posts = user.posts.order_by(Post.created_at.desc()).paginate(
+        page=page, per_page=10, error_out=False)
+    return render_template('profile.html', user=user, posts=posts)
+
+@app.route('/edit_profile', methods=['GET', 'POST'])
+@login_required
+def edit_profile():
+    """Edit user profile"""
+    form = EditProfileForm()
+    if form.validate_on_submit():
+        current_user.first_name = form.first_name.data
+        current_user.last_name = form.last_name.data
+        current_user.bio = form.bio.data
+        current_user.website = form.website.data
+        current_user.location = form.location.data
+        
+        if form.avatar.data:
+            try:
+                avatar_filename = save_avatar(form.avatar.data)
+                current_user.avatar_filename = avatar_filename
+            except Exception as e:
+                flash('Error uploading avatar. Please try again.', 'danger')
+        
+        db.session.commit()
+        flash('Your profile has been updated!', 'success')
+        return redirect(url_for('profile', username=current_user.username))
+    
+    elif request.method == 'GET':
+        form.first_name.data = current_user.first_name
+        form.last_name.data = current_user.last_name
+        form.bio.data = current_user.bio
+        form.website.data = current_user.website
+        form.location.data = current_user.location
+    
+    return render_template('edit_profile.html', form=form)
+
+@app.route('/create_post', methods=['GET', 'POST'])
+@login_required
+def create_post():
+    """Create a new post"""
+    form = PostForm()
+    if form.validate_on_submit():
+        post = Post(content=form.content.data, author=current_user)
+        
+        if form.image.data:
+            try:
+                image_filename = save_post_image(form.image.data)
+                post.image_filename = image_filename
+            except Exception as e:
+                flash('Error uploading image. Please try again.', 'danger')
+                return render_template('create_post.html', form=form)
+        
+        db.session.add(post)
+        db.session.commit()
+        flash('Your post has been created!', 'success')
+        return redirect(url_for('index'))
+    
+    return render_template('create_post.html', form=form)
+
+@app.route('/post/<int:id>')
+def post_detail(id):
+    """Post detail page with comments"""
+    post = Post.query.get_or_404(id)
+    form = CommentForm()
+    comments = Comment.query.filter_by(post_id=id).order_by(Comment.created_at.asc()).all()
+    return render_template('post_detail.html', post=post, form=form, comments=comments)
+
+@app.route('/like/<int:post_id>', methods=['POST'])
+@login_required
+def toggle_like(post_id):
+    """Toggle like on a post"""
+    post = Post.query.get_or_404(post_id)
+    like = Like.query.filter_by(user_id=current_user.id, post_id=post_id).first()
+    
+    if like:
+        # Unlike
+        db.session.delete(like)
+        action = 'unliked'
+    else:
+        # Like
+        like = Like(user_id=current_user.id, post_id=post_id)
+        db.session.add(like)
+        action = 'liked'
+        
+        # Create notification for post author (if not self-like)
+        if post.author != current_user:
+            notification = Notification(
+                user_id=post.user_id,
+                type='like',
+                message=f'{current_user.username} liked your post',
+                related_user_id=current_user.id,
+                related_post_id=post_id
+            )
+            db.session.add(notification)
+    
+    db.session.commit()
+    
+    return jsonify({
+        'status': 'success',
+        'action': action,
+        'like_count': post.like_count()
+    })
+
+@app.route('/comment/<int:post_id>', methods=['POST'])
+@login_required
+def add_comment(post_id):
+    """Add a comment to a post"""
+    post = Post.query.get_or_404(post_id)
+    form = CommentForm()
+    
+    if form.validate_on_submit():
+        comment = Comment(
+            content=form.content.data,
+            author=current_user,
+            post=post
+        )
+        db.session.add(comment)
+        
+        # Create notification for post author (if not self-comment)
+        if post.author != current_user:
+            notification = Notification(
+                user_id=post.user_id,
+                type='comment',
+                message=f'{current_user.username} commented on your post',
+                related_user_id=current_user.id,
+                related_post_id=post_id
+            )
+            db.session.add(notification)
+        
+        db.session.commit()
+        flash('Your comment has been added!', 'success')
+    else:
+        flash('Error adding comment. Please try again.', 'danger')
+    
+    return redirect(url_for('post_detail', id=post_id))
+
+@app.route('/follow/<username>')
+@login_required
+def follow(username):
+    """Follow a user"""
+    user = User.query.filter_by(username=username).first()
+    if user is None:
+        flash('User not found.', 'danger')
+        return redirect(url_for('index'))
+    if user == current_user:
+        flash('You cannot follow yourself!', 'warning')
+        return redirect(url_for('profile', username=username))
+    
+    current_user.follow(user)
+    db.session.commit()
+    flash(f'You are now following {username}!', 'success')
+    return redirect(url_for('profile', username=username))
+
+@app.route('/unfollow/<username>')
+@login_required
+def unfollow(username):
+    """Unfollow a user"""
+    user = User.query.filter_by(username=username).first()
+    if user is None:
+        flash('User not found.', 'danger')
+        return redirect(url_for('index'))
+    if user == current_user:
+        flash('You cannot unfollow yourself!', 'warning')
+        return redirect(url_for('profile', username=username))
+    
+    current_user.unfollow(user)
+    db.session.commit()
+    flash(f'You are no longer following {username}.', 'info')
+    return redirect(url_for('profile', username=username))
+
+@app.route('/explore')
+def explore():
+    """Explore page with recent posts from all users"""
+    page = request.args.get('page', 1, type=int)
+    posts = Post.query.order_by(Post.created_at.desc()).paginate(
+        page=page, per_page=10, error_out=False)
+    return render_template('explore.html', posts=posts)
+
+@app.route('/search')
+def search():
+    """Search for users"""
+    form = SearchForm()
+    users = []
+    
+    if form.validate() and form.query.data:
+        query = form.query.data
+        users = User.query.filter(
+            User.username.contains(query) |
+            User.first_name.contains(query) |
+            User.last_name.contains(query)
+        ).all()
+    
+    return render_template('explore.html', users=users, search_query=form.query.data if form.query.data else '')
+
+@app.route('/notifications')
+@login_required
+def notifications():
+    """User notifications"""
+    page = request.args.get('page', 1, type=int)
+    notifications = current_user.notifications.order_by(Notification.created_at.desc()).paginate(
+        page=page, per_page=20, error_out=False)
+    
+    # Mark notifications as read
+    unread_notifications = current_user.notifications.filter_by(is_read=False).all()
+    for notification in unread_notifications:
+        notification.is_read = True
+    db.session.commit()
+    
+    return render_template('notifications.html', notifications=notifications)
+
+@app.route('/followers/<username>')
+def followers(username):
+    """Show user's followers"""
+    user = User.query.filter_by(username=username).first_or_404()
+    page = request.args.get('page', 1, type=int)
+    followers = user.followers.paginate(page=page, per_page=20, error_out=False)
+    return render_template('followers.html', user=user, followers=followers)
+
+@app.route('/following/<username>')
+def following(username):
+    """Show who user is following"""
+    user = User.query.filter_by(username=username).first_or_404()
+    page = request.args.get('page', 1, type=int)
+    following = user.followed.paginate(page=page, per_page=20, error_out=False)
+    return render_template('following.html', user=user, following=following)
+
+@app.errorhandler(404)
+def not_found_error(error):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    db.session.rollback()
+    return render_template('500.html'), 500
