@@ -136,7 +136,7 @@
                                         {{ display_post.author.get_full_name() }}
                                     </a>
                                 </h4>
-                                <p class="text-gray-500 text-sm">@{{ display_post.author.username }} • {{ display_post.created_at.strftime('%b %d, %Y at %I:%M %p') }}</p>
+                                <p class="text-gray-500 text-sm">@{{ display_post.author.username }} • {{ display_post.created_at.strftime('%b %d, %Y at %I:%M %p') if display_post.created_at else 'Just now' }}</p>
                             </div>
                         </div>
                     </div>
