@@ -49,8 +49,11 @@ Preferred communication style: Simple, everyday language.
 - Post creation with text content and optional image attachments
 - Like and comment system with real-time count updates
 - **Reshare/Repost functionality** with proper attribution and counts
+- **Advanced Share System** with modal popup offering two sharing options:
+  - Quick reshare (repost without additional content)
+  - Share as new post (with user's comment/commentary)
 - **Public feed** where all users can see and interact with posts
-- Notification system for social interactions (likes, comments, follows, reshares)
+- Notification system for social interactions (likes, comments, follows, reshares, shares)
 - User search and discovery functionality
 - Real-time interaction updates via JavaScript/AJAX
 

@@ -30,6 +30,9 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 
+# Disable CSRF protection for development
+app.config['WTF_CSRF_ENABLED'] = False
+
 # Initialize the app with the extension
 db.init_app(app)
 

@@ -251,6 +251,42 @@ def reshare_post(post_id):
         'reshare_count': original_post.reshare_count()
     })
 
+@app.route('/share_post/<int:post_id>', methods=['POST'])
+@login_required
+def share_post_with_comment(post_id):
+    """Create a new post that references/shares another post"""
+    original_post = Post.query.get_or_404(post_id)
+    comment = request.form.get('comment', '').strip()
+    
+    if not comment:
+        flash('Please add a comment when sharing a post.', 'warning')
+        return redirect(url_for('index'))
+    
+    # Create new post with reference to original
+    post_content = f"{comment}\n\nSharing: {request.url_root}post/{post_id}"
+    
+    new_post = Post(
+        content=post_content,
+        user_id=current_user.id
+    )
+    
+    db.session.add(new_post)
+    
+    # Create notification for original post author
+    if original_post.author != current_user:
+        notification = Notification(
+            user_id=original_post.user_id,
+            type='share',
+            message=f'{current_user.username} shared your post',
+            related_user_id=current_user.id,
+            related_post_id=post_id
+        )
+        db.session.add(notification)
+    
+    db.session.commit()
+    flash('Post shared successfully!', 'success')
+    return redirect(url_for('index'))
+
 @app.route('/comment/<int:post_id>', methods=['POST'])
 @login_required
 def add_comment(post_id):
