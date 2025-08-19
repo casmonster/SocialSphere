@@ -1,11 +1,13 @@
 import os
-from datetime import datetime
+import secrets
+from datetime import datetime, timedelta
 from flask import render_template, request, redirect, url_for, flash, abort, jsonify, current_app
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash
 from app import app, db
 from models import User, Post, Like, Comment, Notification, Message, Story, StoryView
-from forms import RegistrationForm, LoginForm, EditProfileForm, PostForm, CommentForm, SearchForm, StoryForm
+from forms import RegistrationForm, LoginForm, EditProfileForm, PostForm, CommentForm, SearchForm, StoryForm, ForgotPasswordForm, ResetPasswordForm
 from utils import save_avatar, save_post_image, save_story_media
 
 # Initialize Flask-Login
@@ -95,6 +97,58 @@ def logout():
     logout_user()
     flash('You have been logged out.', 'info')
     return redirect(url_for('index'))
+
+@app.route('/forgot_password', methods=['GET', 'POST'])
+def forgot_password():
+    """Forgot password - request reset"""
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+    
+    form = ForgotPasswordForm()
+    if form.validate_on_submit():
+        user = User.query.filter_by(email=form.email.data.lower()).first()
+        if user:
+            # Generate reset token
+            token = secrets.token_urlsafe(32)
+            user.reset_token = token
+            user.reset_token_expiry = datetime.utcnow() + timedelta(hours=1)
+            db.session.commit()
+            
+            # In a real app, you would send an email here
+            # For demo purposes, we'll just show the reset link
+            reset_url = url_for('reset_password', token=token, _external=True)
+            flash(f'Password reset link: {reset_url}', 'info')
+            flash('Check the message above for your reset link (in production, this would be sent to your email)', 'warning')
+        else:
+            flash('No account found with that email address.', 'error')
+        
+        return redirect(url_for('login'))
+    
+    return render_template('forgot_password.html', form=form)
+
+@app.route('/reset_password/<token>', methods=['GET', 'POST'])
+def reset_password(token):
+    """Reset password with valid token"""
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+    
+    user = User.query.filter_by(reset_token=token).first()
+    
+    if not user or not user.reset_token_expiry or user.reset_token_expiry < datetime.utcnow():
+        flash('Invalid or expired reset token.', 'error')
+        return redirect(url_for('forgot_password'))
+    
+    form = ResetPasswordForm()
+    if form.validate_on_submit():
+        user.password_hash = generate_password_hash(form.password.data)
+        user.reset_token = None
+        user.reset_token_expiry = None
+        db.session.commit()
+        
+        flash('Your password has been reset successfully. You can now log in.', 'success')
+        return redirect(url_for('login'))
+    
+    return render_template('reset_password.html', form=form, token=token)
 
 @app.route('/profile/<username>')
 def profile(username):
