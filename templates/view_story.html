@@ -8,10 +8,22 @@
         <!-- Story Container -->
         <div class="aspect-w-9 aspect-h-16 w-80 h-screen max-h-96 rounded-2xl overflow-hidden shadow-2xl">
             {% if story.image_filename %}
-            <!-- Image Story -->
+            <!-- Media Story -->
             <div class="relative w-full h-full">
-                <img src="{{ url_for('static', filename='uploads/posts/' + story.image_filename) }}" 
+                {% set file_ext = story.image_filename.lower().split('.')[-1] %}
+                {% if file_ext in ['mp4', 'webm', 'ogg', 'mov', 'avi'] %}
+                <!-- Video Story -->
+                <video class="w-full h-full object-cover" autoplay muted loop>
+                    <source src="{{ url_for('static', filename='uploads/stories/' + story.image_filename) }}" type="video/{{ file_ext }}">
+                    <source src="{{ url_for('static', filename='uploads/posts/' + story.image_filename) }}" type="video/{{ file_ext }}">
+                    Your browser does not support the video tag.
+                </video>
+                {% else %}
+                <!-- Image Story -->
+                <img src="{{ url_for('static', filename='uploads/stories/' + story.image_filename) }}" 
+                     onerror="this.src='{{ url_for('static', filename='uploads/posts/' + story.image_filename) }}'"
                      class="w-full h-full object-cover">
+                {% endif %}
                 
                 <!-- Progress Bar -->
                 <div class="absolute top-4 left-4 right-4 flex space-x-1">
@@ -156,10 +168,17 @@ function deleteStory(storyId) {
         fetch(`/delete_story/${storyId}`, {
             method: 'POST',
             headers: {
-                'X-CSRFToken': document.querySelector('meta[name=csrf-token]').getAttribute('content')
+                'Content-Type': 'application/json'
             }
-        }).then(() => {
-            window.location.href = '/stories';
+        }).then(response => {
+            if (response.ok) {
+                window.location.href = '/stories';
+            } else {
+                alert('Error deleting story');
+            }
+        }).catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting story');
         });
     }
 }

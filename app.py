@@ -44,8 +44,8 @@ with app.app_context():
     import models  # noqa: F401
     
     # Register Google OAuth blueprint
-    from google_auth import google_bp
-    app.register_blueprint(google_bp, url_prefix="/auth")
+    # Removed Google authentication
+    # Google auth removed
     
     db.create_all()
     logging.info("Database tables created")

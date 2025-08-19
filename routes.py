@@ -1,12 +1,12 @@
 import os
 from datetime import datetime
-from flask import render_template, request, redirect, url_for, flash, abort, jsonify
+from flask import render_template, request, redirect, url_for, flash, abort, jsonify, current_app
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
 from app import app, db
 from models import User, Post, Like, Comment, Notification, Message, Story, StoryView
 from forms import RegistrationForm, LoginForm, EditProfileForm, PostForm, CommentForm, SearchForm, StoryForm
-from utils import save_avatar, save_post_image
+from utils import save_avatar, save_post_image, save_story_media
 
 # Initialize Flask-Login
 login_manager = LoginManager()
@@ -537,10 +537,14 @@ def create_story():
             background_color=form.background_color.data or '#4F46E5'
         )
         
-        # Handle image upload
+        # Handle media upload (image or video)
         if form.image.data:
-            filename = save_post_image(form.image.data)  # Reuse existing function
-            story.image_filename = filename
+            filename = save_story_media(form.image.data)
+            if filename:
+                story.image_filename = filename
+            else:
+                flash('Unsupported file type. Please upload an image or video.', 'danger')
+                return render_template('create_story.html', form=form)
         
         db.session.add(story)
         db.session.commit()
@@ -627,10 +631,17 @@ def delete_story(story_id):
     if story.author != current_user:
         abort(403)
     
-    # Delete image file if exists
+    # Delete media file if exists
     if story.image_filename:
         try:
-            os.remove(os.path.join(app.config['UPLOAD_FOLDER'], 'posts', story.image_filename))
+            # Try stories folder first, then posts folder for backward compatibility
+            stories_path = os.path.join(current_app.root_path, 'static', 'uploads', 'stories', story.image_filename)
+            posts_path = os.path.join(current_app.root_path, 'static', 'uploads', 'posts', story.image_filename)
+            
+            if os.path.exists(stories_path):
+                os.remove(stories_path)
+            elif os.path.exists(posts_path):
+                os.remove(posts_path)
         except:
             pass  # File might not exist
     
