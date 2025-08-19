@@ -419,8 +419,12 @@ def followers(username):
     """Show user's followers"""
     user = User.query.filter_by(username=username).first_or_404()
     page = request.args.get('page', 1, type=int)
-    followers = user.followers.paginate(page=page, per_page=20, error_out=False)
-    return render_template('followers.html', user=user, followers=followers)
+    # Get all followers with proper pagination
+    followers_query = User.query.join(
+        followers, (followers.c.follower_id == User.id)
+    ).filter(followers.c.followed_id == user.id)
+    followers_paginated = followers_query.paginate(page=page, per_page=20, error_out=False)
+    return render_template('followers.html', user=user, followers=followers_paginated)
 
 @app.route('/following/<username>')
 def following(username):
