@@ -42,5 +42,10 @@ os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 with app.app_context():
     # Make sure to import the models here or their tables won't be created
     import models  # noqa: F401
+    
+    # Register Google OAuth blueprint
+    from google_auth import google_bp
+    app.register_blueprint(google_bp, url_prefix="/auth")
+    
     db.create_all()
     logging.info("Database tables created")

@@ -2,6 +2,7 @@ from datetime import datetime
 from app import db
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
+from flask_dance.consumer.storage.sqla import OAuthConsumerMixin
 
 # Association table for followers
 followers = db.Table('followers',
@@ -13,7 +14,9 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(256), nullable=False)
+    password_hash = db.Column(db.String(256), nullable=True)  # Allow null for Google users
+    google_id = db.Column(db.String(100), unique=True, nullable=True)  # Google OAuth ID
+    avatar_url = db.Column(db.String(500))  # Google profile picture URL
     first_name = db.Column(db.String(50))
     last_name = db.Column(db.String(50))
     bio = db.Column(db.Text)
@@ -40,6 +43,8 @@ class User(UserMixin, db.Model):
         self.password_hash = generate_password_hash(password)
     
     def check_password(self, password):
+        if not self.password_hash:  # Google users don't have password
+            return False
         return check_password_hash(self.password_hash, password)
     
     def follow(self, user):
@@ -158,3 +163,8 @@ class Notification(db.Model):
     
     related_user = db.relationship('User', foreign_keys=[related_user_id])
     related_post = db.relationship('Post', foreign_keys=[related_post_id])
+
+class OAuth(OAuthConsumerMixin, db.Model):
+    provider_user_id = db.Column(db.String(256), unique=True, nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey(User.id), nullable=False)
+    user = db.relationship("User")
