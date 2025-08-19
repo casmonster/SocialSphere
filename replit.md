@@ -7,6 +7,7 @@ This is a Flask-based social media platform called "SocialSphere" that provides 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+User Account: Trinityu (consolidated from duplicate Trinity account on Aug 19, 2025)
 
 ## System Architecture
 
