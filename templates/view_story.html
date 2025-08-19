@@ -13,7 +13,7 @@
                 {% set file_ext = story.image_filename.lower().split('.')[-1] %}
                 {% if file_ext in ['mp4', 'webm', 'ogg', 'mov', 'avi'] %}
                 <!-- Video Story -->
-                <video class="w-full h-full object-cover" autoplay muted loop>
+                <video class="w-full h-full object-cover" autoplay loop controls id="story-video">
                     <source src="{{ url_for('static', filename='uploads/stories/' + story.image_filename) }}" type="video/{{ file_ext }}">
                     <source src="{{ url_for('static', filename='uploads/posts/' + story.image_filename) }}" type="video/{{ file_ext }}">
                     Your browser does not support the video tag.
@@ -192,11 +192,26 @@ setTimeout(() => {
     }
 }, 5000);
 
-// Progress bar animation
+// Progress bar animation and video sound setup
 document.addEventListener('DOMContentLoaded', function() {
     const progressBar = document.querySelector('.animate-progress');
     if (progressBar) {
         progressBar.style.animation = 'progress 5s linear forwards';
+    }
+    
+    // Enable sound for video stories
+    const video = document.getElementById('story-video');
+    if (video) {
+        // Remove muted attribute to enable sound
+        video.muted = false;
+        video.volume = 0.8; // Set volume to 80%
+        
+        // Add click to toggle mute/unmute
+        video.addEventListener('click', function() {
+            this.muted = !this.muted;
+            // Optional: Show mute/unmute indicator
+            console.log(this.muted ? 'Video muted' : 'Video unmuted');
+        });
     }
 });
 </script>

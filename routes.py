@@ -333,6 +333,16 @@ def follow(username):
         return redirect(url_for('profile', username=username))
     
     current_user.follow(user)
+    
+    # Create notification for the followed user
+    notification = Notification(
+        user_id=user.id,
+        type='follow',
+        message=f'{current_user.username} started following you',
+        related_user_id=current_user.id
+    )
+    db.session.add(notification)
+    
     db.session.commit()
     flash(f'You are now following {username}!', 'success')
     return redirect(url_for('profile', username=username))
@@ -350,6 +360,16 @@ def unfollow(username):
         return redirect(url_for('profile', username=username))
     
     current_user.unfollow(user)
+    
+    # Create notification for the unfollowed user
+    notification = Notification(
+        user_id=user.id,
+        type='unfollow',
+        message=f'{current_user.username} unfollowed you',
+        related_user_id=current_user.id
+    )
+    db.session.add(notification)
+    
     db.session.commit()
     flash(f'You are no longer following {username}.', 'info')
     return redirect(url_for('profile', username=username))
