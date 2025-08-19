@@ -440,28 +440,34 @@ def messages():
     """Messages inbox"""
     page = request.args.get('page', 1, type=int)
     
-    # Get conversations (unique users who have messaged with current user)
-    conversations = db.session.query(Message).filter(
-        (Message.sender_id == current_user.id) | (Message.recipient_id == current_user.id)
+    # Get all messages involving current user
+    all_messages = db.session.query(Message).filter(
+        db.or_(
+            Message.sender_id == current_user.id,
+            Message.recipient_id == current_user.id
+        )
     ).order_by(Message.created_at.desc()).all()
     
     # Group by conversation partners
     conversation_partners = {}
-    for message in conversations:
+    for message in all_messages:
         partner_id = message.sender_id if message.sender_id != current_user.id else message.recipient_id
         if partner_id not in conversation_partners:
             partner = User.query.get(partner_id)
-            conversation_partners[partner_id] = {
-                'user': partner,
-                'last_message': message,
-                'unread_count': Message.query.filter_by(
-                    sender_id=partner_id, 
-                    recipient_id=current_user.id, 
-                    is_read=False
+            if partner:  # Ensure partner exists
+                unread_count = Message.query.filter(
+                    Message.sender_id == partner_id,
+                    Message.recipient_id == current_user.id,
+                    Message.is_read == False
                 ).count()
-            }
+                
+                conversation_partners[partner_id] = {
+                    'user': partner,
+                    'last_message': message,
+                    'unread_count': unread_count
+                }
     
-    return render_template('messages.html', conversations=conversation_partners.values())
+    return render_template('messages.html', conversations=list(conversation_partners.values()))
 
 @app.route('/messages/<int:user_id>')
 @login_required
@@ -534,17 +540,40 @@ def not_found_error(error):
 @login_required
 def stories():
     """Stories feed - show stories from followed users"""
-    # Get followed users with active stories
-    followed_users = current_user.followed.join(Story).filter(
-        Story.expires_at > datetime.utcnow(),
-        Story.is_active == True
-    ).distinct().all()
+    # Get followed users
+    followed_users = current_user.followed.all()
+    followed_user_ids = [user.id for user in followed_users] + [current_user.id]
     
-    # Also include current user if they have stories
-    if current_user.has_active_story():
-        followed_users = [current_user] + [user for user in followed_users if user != current_user]
+    # Get stories from last 24 hours from followed users and current user
+    cutoff_time = datetime.utcnow() - timedelta(hours=24)
     
-    return render_template('stories.html', users_with_stories=followed_users)
+    # Get all active stories
+    active_stories = Story.query.filter(
+        Story.user_id.in_(followed_user_ids),
+        Story.created_at > cutoff_time
+    ).order_by(Story.created_at.desc()).all()
+    
+    # Group stories by user
+    user_stories = {}
+    for story in active_stories:
+        if story.user_id not in user_stories:
+            user_stories[story.user_id] = {
+                'user': story.author,
+                'stories': [],
+                'unseen_count': 0
+            }
+        user_stories[story.user_id]['stories'].append(story)
+        
+        # Count unseen stories (not for own stories)
+        if story.user_id != current_user.id:
+            story_view = StoryView.query.filter_by(
+                story_id=story.id, 
+                user_id=current_user.id
+            ).first()
+            if not story_view:
+                user_stories[story.user_id]['unseen_count'] += 1
+    
+    return render_template('stories.html', user_stories=list(user_stories.values()))
 
 @app.route('/create_story', methods=['GET', 'POST'])
 @login_required

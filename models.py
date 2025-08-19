@@ -52,18 +52,14 @@ class User(UserMixin, db.Model):
     def follow(self, user):
         if not self.is_following(user):
             self.followed.append(user)
-            # Create notification
-            notification = Notification(
-                user_id=user.id,
-                type='follow',
-                message=f'{self.username} started following you',
-                related_user_id=self.id
-            )
-            db.session.add(notification)
+            return True
+        return False
     
     def unfollow(self, user):
         if self.is_following(user):
             self.followed.remove(user)
+            return True
+        return False
     
     def is_following(self, user):
         return self.followed.filter(followers.c.followed_id == user.id).count() > 0
