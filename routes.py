@@ -4,8 +4,8 @@ from flask import render_template, request, redirect, url_for, flash, abort, jso
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
 from app import app, db
-from models import User, Post, Like, Comment, Notification, Message
-from forms import RegistrationForm, LoginForm, EditProfileForm, PostForm, CommentForm, SearchForm
+from models import User, Post, Like, Comment, Notification, Message, Story, StoryView
+from forms import RegistrationForm, LoginForm, EditProfileForm, PostForm, CommentForm, SearchForm, StoryForm
 from utils import save_avatar, save_post_image
 
 # Initialize Flask-Login
@@ -502,6 +502,143 @@ def send_message(user_id):
 @app.errorhandler(404)
 def not_found_error(error):
     return render_template('404.html'), 404
+
+@app.route('/stories')
+@login_required
+def stories():
+    """Stories feed - show stories from followed users"""
+    # Get followed users with active stories
+    followed_users = current_user.followed.join(Story).filter(
+        Story.expires_at > datetime.utcnow(),
+        Story.is_active == True
+    ).distinct().all()
+    
+    # Also include current user if they have stories
+    if current_user.has_active_story():
+        followed_users = [current_user] + [user for user in followed_users if user != current_user]
+    
+    return render_template('stories.html', users_with_stories=followed_users)
+
+@app.route('/create_story', methods=['GET', 'POST'])
+@login_required
+def create_story():
+    """Create a new story"""
+    form = StoryForm()
+    
+    if form.validate_on_submit():
+        # Validate that either content or image is provided
+        if not form.content.data and not form.image.data:
+            flash('Please add either text or an image to your story', 'danger')
+            return render_template('create_story.html', form=form)
+        
+        story = Story(
+            user_id=current_user.id,
+            content=form.content.data,
+            background_color=form.background_color.data or '#4F46E5'
+        )
+        
+        # Handle image upload
+        if form.image.data:
+            filename = save_post_image(form.image.data)  # Reuse existing function
+            story.image_filename = filename
+        
+        db.session.add(story)
+        db.session.commit()
+        
+        flash('Story shared successfully!', 'success')
+        return redirect(url_for('stories'))
+    
+    return render_template('create_story.html', form=form)
+
+@app.route('/story/<int:story_id>')
+@login_required
+def view_story(story_id):
+    """View a specific story"""
+    story = Story.query.get_or_404(story_id)
+    
+    # Check if story is expired
+    if story.is_expired():
+        flash('This story has expired', 'info')
+        return redirect(url_for('stories'))
+    
+    # Check if user can view this story (must follow the author or be the author)
+    if story.author != current_user and not current_user.is_following(story.author):
+        abort(403)
+    
+    # Record view (but not for the author viewing their own story)
+    if story.author != current_user:
+        existing_view = StoryView.query.filter_by(story_id=story.id, user_id=current_user.id).first()
+        if not existing_view:
+            view = StoryView(story_id=story.id, user_id=current_user.id)
+            db.session.add(view)
+            db.session.commit()
+    
+    # Get other stories from the same user
+    user_stories = Story.query.filter_by(
+        user_id=story.author.id
+    ).filter(
+        Story.expires_at > datetime.utcnow(),
+        Story.is_active == True
+    ).order_by(Story.created_at.asc()).all()
+    
+    current_index = user_stories.index(story) if story in user_stories else 0
+    
+    return render_template('view_story.html', 
+                         story=story, 
+                         user_stories=user_stories,
+                         current_index=current_index)
+
+@app.route('/user_stories/<username>')
+@login_required
+def user_stories(username):
+    """View all active stories from a specific user"""
+    user = User.query.filter_by(username=username).first_or_404()
+    
+    # Check if current user can view stories (must follow or be the user)
+    if user != current_user and not current_user.is_following(user):
+        abort(403)
+    
+    stories = user.active_stories().all()
+    if not stories:
+        flash('This user has no active stories', 'info')
+        return redirect(url_for('stories'))
+    
+    return render_template('user_stories.html', user=user, stories=stories)
+
+@app.route('/story/<int:story_id>/viewers')
+@login_required
+def story_viewers(story_id):
+    """View who has seen a story (only story owner can see this)"""
+    story = Story.query.get_or_404(story_id)
+    
+    if story.author != current_user:
+        abort(403)
+    
+    viewers = StoryView.query.filter_by(story_id=story.id).order_by(StoryView.viewed_at.desc()).all()
+    
+    return render_template('story_viewers.html', story=story, viewers=viewers)
+
+@app.route('/delete_story/<int:story_id>', methods=['POST'])
+@login_required
+def delete_story(story_id):
+    """Delete a story"""
+    story = Story.query.get_or_404(story_id)
+    
+    if story.author != current_user:
+        abort(403)
+    
+    # Delete image file if exists
+    if story.image_filename:
+        try:
+            os.remove(os.path.join(app.config['UPLOAD_FOLDER'], 'posts', story.image_filename))
+        except:
+            pass  # File might not exist
+    
+    db.session.delete(story)
+    db.session.commit()
+    
+    flash('Story deleted successfully', 'success')
+    return redirect(url_for('stories'))
 
 @app.errorhandler(500)
 def internal_error(error):

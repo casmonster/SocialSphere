@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a Flask-based social media platform called "SocialHub" that provides comprehensive social networking features including user profiles, posts with image uploads, likes, comments, reshares/reposts, following/followers system, notifications, and real-time interactions. The platform features a public feed where all users can see and interact with posts regardless of follow status, Google OAuth integration for seamless sign-in, and modern Tailwind CSS styling with 3D effects.
+This is a Flask-based social media platform called "SocialHub" that provides comprehensive social networking features including user profiles, posts with image uploads, likes, comments, reshares/reposts, following/followers system, notifications, real-time interactions, and ephemeral stories. The platform features a public feed where all users can see and interact with posts regardless of follow status, Google OAuth integration for seamless sign-in, story-like content that disappears after 24 hours, and modern Tailwind CSS styling with 3D effects.
 
 ## User Preferences
 
@@ -21,6 +21,7 @@ Preferred communication style: Simple, everyday language.
 - User model with profile information, authentication, and social relationships
 - Post model for user-generated content with optional image attachments
 - Like, Comment, and Notification models for social interactions
+- **Story and StoryView models** for ephemeral content with 24-hour expiration
 - Many-to-many relationship for followers using an association table
 - Cascade delete relationships to maintain data integrity
 
@@ -56,6 +57,12 @@ Preferred communication style: Simple, everyday language.
   - Quick reshare (repost without additional content)
   - Share as new post (with user's comment/commentary)
 - **Public feed** where all users can see and interact with posts
+- **Ephemeral Stories System** with 24-hour expiration:
+  - Text stories with customizable background colors
+  - Image/video story support with text overlays
+  - Story views tracking and viewer lists
+  - Auto-advancing story viewer like Instagram
+  - Stories feed showing followed users' active stories
 - Notification system for social interactions (likes, comments, follows, reshares, shares)
 - User search and discovery functionality
 - Real-time interaction updates via JavaScript/AJAX

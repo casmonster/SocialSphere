@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from app import db
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
@@ -31,6 +31,8 @@ class User(UserMixin, db.Model):
     likes = db.relationship('Like', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     comments = db.relationship('Comment', backref='author', lazy='dynamic', cascade='all, delete-orphan')
     notifications = db.relationship('Notification', foreign_keys='Notification.user_id', backref='user', lazy='dynamic', cascade='all, delete-orphan')
+    stories = db.relationship('Story', backref='author', lazy='dynamic', cascade='all, delete-orphan')
+    story_views = db.relationship('StoryView', backref='viewer', lazy='dynamic', cascade='all, delete-orphan')
     
     # Self-referential many-to-many relationship for followers
     followed = db.relationship(
@@ -92,6 +94,17 @@ class User(UserMixin, db.Model):
     
     def unread_messages_count(self):
         return Message.query.filter_by(recipient_id=self.id, is_read=False).count()
+    
+    def active_stories(self):
+        """Get user's active (non-expired) stories"""
+        return self.stories.filter(
+            Story.expires_at > datetime.utcnow(),
+            Story.is_active == True
+        ).order_by(Story.created_at.desc())
+    
+    def has_active_story(self):
+        """Check if user has any active stories"""
+        return self.active_stories().count() > 0
     
     def has_liked_post(self, post):
         return self.likes.filter_by(post_id=post.id).first() is not None
@@ -182,3 +195,51 @@ class Message(db.Model):
     
     sender = db.relationship('User', foreign_keys=[sender_id], backref='sent_messages')
     recipient = db.relationship('User', foreign_keys=[recipient_id], backref='received_messages')
+
+class Story(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    content = db.Column(db.Text)  # Text content (optional)
+    image_filename = db.Column(db.String(255))  # Image/video filename (optional)
+    background_color = db.Column(db.String(7), default='#4F46E5')  # Hex color for text stories
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    expires_at = db.Column(db.DateTime, nullable=False)
+    is_active = db.Column(db.Boolean, default=True)
+    
+    # Story views tracking
+    views = db.relationship('StoryView', backref='story', lazy='dynamic', cascade='all, delete-orphan')
+    
+    def __init__(self, **kwargs):
+        super(Story, self).__init__(**kwargs)
+        # Set expiration to 24 hours from creation
+        if not self.expires_at:
+            if self.created_at:
+                self.expires_at = self.created_at + timedelta(hours=24)
+            else:
+                self.expires_at = datetime.utcnow() + timedelta(hours=24)
+    
+    def is_expired(self):
+        return datetime.utcnow() > self.expires_at
+    
+    def view_count(self):
+        return self.views.count()
+    
+    def is_viewed_by(self, user):
+        if not user.is_authenticated:
+            return False
+        return self.views.filter_by(user_id=user.id).first() is not None
+    
+    def time_remaining(self):
+        """Returns time remaining in hours"""
+        if self.is_expired():
+            return 0
+        remaining = self.expires_at - datetime.utcnow()
+        return max(0, remaining.total_seconds() / 3600)
+
+class StoryView(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    story_id = db.Column(db.Integer, db.ForeignKey('story.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    viewed_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    __table_args__ = (db.UniqueConstraint('story_id', 'user_id', name='unique_story_view'),)

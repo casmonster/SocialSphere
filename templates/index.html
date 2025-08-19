@@ -81,6 +81,93 @@
                         <i class="fas fa-edit text-orange-500 mr-3 group-hover:scale-110 transition-transform"></i>
                         <span class="text-gray-700 dark:text-gray-300">Edit Profile</span>
                     </a>
+                    <a href="{{ url_for('stories') }}" class="flex items-center p-3 rounded-xl hover:bg-white/20 transition-all duration-300 btn-3d group">
+                        <i class="fas fa-clock text-purple-500 mr-3 group-hover:scale-110 transition-transform"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Stories</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Stories Section -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold text-gray-800 dark:text-gray-200 flex items-center">
+                        <i class="fas fa-clock text-purple-500 mr-2"></i>Stories
+                    </h3>
+                    <a href="{{ url_for('stories') }}" class="text-purple-500 hover:text-purple-600 text-sm font-medium">View All</a>
+                </div>
+                
+                <!-- Stories Preview -->
+                <div class="space-y-3">
+                    <!-- Current User's Story / Add Story -->
+                    <div class="flex items-center space-x-3">
+                        {% if current_user.has_active_story() %}
+                        <a href="{{ url_for('user_stories', username=current_user.username) }}" class="flex items-center space-x-3 w-full p-2 rounded-xl hover:bg-white/20 transition-all duration-300">
+                            <div class="w-12 h-12 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 rounded-full p-0.5 animate-pulse-slow">
+                                <div class="w-full h-full rounded-full bg-white dark:bg-gray-800 p-0.5">
+                                    {% if current_user.avatar_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar_filename) }}" 
+                                         class="w-full h-full rounded-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
+                                        <i class="fas fa-user text-white text-xs"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Your Story</p>
+                                <p class="text-xs text-purple-500">{{ current_user.active_stories().count() }} active</p>
+                            </div>
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('create_story') }}" class="flex items-center space-x-3 w-full p-2 rounded-xl hover:bg-white/20 transition-all duration-300">
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
+                                <i class="fas fa-plus text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Add Story</p>
+                                <p class="text-xs text-gray-500">Share your moment</p>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Friends' Stories Preview -->
+                    {% for user in current_user.followed.limit(3) %}
+                    {% if user.has_active_story() %}
+                    <div class="flex items-center space-x-3">
+                        <a href="{{ url_for('user_stories', username=user.username) }}" class="flex items-center space-x-3 w-full p-2 rounded-xl hover:bg-white/20 transition-all duration-300">
+                            <div class="w-12 h-12 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 rounded-full p-0.5 animate-pulse-slow">
+                                <div class="w-full h-full rounded-full bg-white dark:bg-gray-800 p-0.5">
+                                    {% if user.avatar_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/avatars/' + user.avatar_filename) }}" 
+                                         class="w-full h-full rounded-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
+                                        <i class="fas fa-user text-white text-xs"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">{{ user.username }}</p>
+                                <p class="text-xs text-orange-500">{{ user.active_stories().count() }} {% if user.active_stories().count() == 1 %}story{% else %}stories{% endif %}</p>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    <!-- No stories message -->
+                    {% if not current_user.has_active_story() and not current_user.followed.join(Story).filter(Story.expires_at > datetime.utcnow(), Story.is_active == True).first() %}
+                    <div class="text-center py-4">
+                        <div class="text-gray-400 dark:text-gray-500">
+                            <i class="fas fa-clock text-2xl mb-2"></i>
+                            <p class="text-xs">No stories yet</p>
+                        </div>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

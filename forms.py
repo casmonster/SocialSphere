@@ -68,3 +68,14 @@ class CommentForm(FlaskForm):
 class SearchForm(FlaskForm):
     query = StringField('Search users...', validators=[DataRequired()])
     submit = SubmitField('Search')
+
+class StoryForm(FlaskForm):
+    content = TextAreaField('Write something...', validators=[
+        Optional(),
+        Length(max=500, message='Story text must be 500 characters or less')
+    ])
+    image = FileField('Add Image/Video', validators=[
+        FileAllowed(['jpg', 'jpeg', 'png', 'gif', 'mp4', 'mov'], 'Images and videos only!')
+    ])
+    background_color = StringField('Background Color', validators=[Optional()], default='#4F46E5')
+    submit = SubmitField('Share Story')
