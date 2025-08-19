@@ -160,7 +160,14 @@
                     {% endfor %}
                     
                     <!-- No stories message -->
-                    {% if not current_user.has_active_story() and not current_user.followed.join(Story).filter(Story.expires_at > datetime.utcnow(), Story.is_active == True).first() %}
+                    {% set has_followed_stories = false %}
+                    {% for user in current_user.followed.limit(3) %}
+                        {% if user.has_active_story() %}
+                            {% set has_followed_stories = true %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if not current_user.has_active_story() and not has_followed_stories %}
                     <div class="text-center py-4">
                         <div class="text-gray-400 dark:text-gray-500">
                             <i class="fas fa-clock text-2xl mb-2"></i>

@@ -1,8 +1,8 @@
-# Social Media Platform
+# SocialSphere - Social Media Platform
 
 ## Overview
 
-This is a Flask-based social media platform called "SocialHub" that provides comprehensive social networking features including user profiles, posts with image uploads, likes, comments, reshares/reposts, following/followers system, notifications, real-time interactions, and ephemeral stories. The platform features a public feed where all users can see and interact with posts regardless of follow status, Google OAuth integration for seamless sign-in, story-like content that disappears after 24 hours, and modern Tailwind CSS styling with 3D effects.
+This is a Flask-based social media platform called "SocialSphere" that provides comprehensive social networking features including user profiles, posts with image uploads, likes, comments, reshares/reposts, following/followers system, notifications, real-time interactions, and ephemeral stories. The platform features a public feed where all users can see and interact with posts regardless of follow status, Google OAuth integration for seamless sign-in, story-like content that disappears after 24 hours, and modern Tailwind CSS styling with 3D effects and a sleek neon-inspired design.
 
 ## User Preferences
 

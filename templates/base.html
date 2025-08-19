@@ -4,8 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>
-        {% if title %}{{ title }} - SocialHub{% else %}SocialHub - Connect & Share{% endif %}
+        {% if title %}{{ title }} - SocialSphere{% else %}SocialSphere - Connect & Share{% endif %}
     </title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -137,32 +142,51 @@
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
                 <div class="flex items-center">
-                    <a href="{{ url_for('index') }}" class="flex items-center space-x-2 group">
-                        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center transform group-hover:scale-110 transition-all duration-300 card-3d">
-                            <i class="fas fa-share-alt text-white text-lg"></i>
+                    <a href="{{ url_for('index') }}" class="flex items-center space-x-3 group">
+                        <!-- SocialSphere Logo inspired by the provided image -->
+                        <div class="relative w-12 h-12 transform group-hover:scale-110 transition-all duration-300">
+                            <!-- Outer glow ring -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 rounded-full opacity-75 animate-pulse"></div>
+                            <!-- Inner circle -->
+                            <div class="relative w-full h-full bg-gradient-to-br from-blue-600 to-purple-700 rounded-full flex items-center justify-center shadow-2xl">
+                                <!-- Network nodes pattern -->
+                                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                                    <circle cx="6" cy="6" r="2" fill="currentColor"/>
+                                    <circle cx="18" cy="6" r="2" fill="currentColor"/>
+                                    <circle cx="6" cy="18" r="2" fill="currentColor"/>
+                                    <circle cx="18" cy="18" r="2" fill="currentColor"/>
+                                    <path d="M12 10L10 8M12 10L14 8M12 14L10 16M12 14L14 16"/>
+                                </svg>
+                            </div>
                         </div>
-                        <span class="text-2xl font-bold text-gradient">SocialHub</span>
+                        <span class="text-2xl font-bold bg-gradient-to-r from-blue-500 via-purple-600 to-pink-500 bg-clip-text text-transparent">SocialSphere</span>
                     </a>
                 </div>
                 
                 <!-- Main Navigation -->
                 {% if current_user.is_authenticated %}
-                <div class="hidden md:flex items-center space-x-8">
-                    <a href="{{ url_for('index') }}" class="flex items-center space-x-2 px-4 py-2 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-white/20 hover:shadow-lg transition-all duration-300 btn-3d">
-                        <i class="fas fa-home"></i>
-                        <span>Home</span>
+                <div class="hidden md:flex items-center space-x-2">
+                    <a href="{{ url_for('index') }}" class="flex items-center space-x-2 px-5 py-2.5 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:from-blue-900/20 dark:hover:to-purple-900/20 transition-all duration-300 nav-item">
+                        <i class="fas fa-home text-blue-500"></i>
+                        <span class="font-medium">Home</span>
                     </a>
-                    <a href="{{ url_for('explore') }}" class="flex items-center space-x-2 px-4 py-2 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-white/20 hover:shadow-lg transition-all duration-300 btn-3d">
-                        <i class="fas fa-compass"></i>
-                        <span>Explore</span>
+                    <a href="{{ url_for('explore') }}" class="flex items-center space-x-2 px-5 py-2.5 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-green-50 hover:to-teal-50 dark:hover:from-green-900/20 dark:hover:to-teal-900/20 transition-all duration-300 nav-item">
+                        <i class="fas fa-compass text-green-500"></i>
+                        <span class="font-medium">Explore</span>
                     </a>
-                    <a href="{{ url_for('stories') }}" class="flex items-center space-x-2 px-4 py-2 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-white/20 hover:shadow-lg transition-all duration-300 btn-3d">
-                        <i class="fas fa-clock"></i>
-                        <span>Stories</span>
+                    <a href="{{ url_for('stories') }}" class="flex items-center space-x-2 px-5 py-2.5 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 transition-all duration-300 nav-item">
+                        <i class="fas fa-clock text-purple-500"></i>
+                        <span class="font-medium">Stories</span>
                     </a>
-                    <a href="{{ url_for('notifications') }}" class="flex items-center space-x-2 px-4 py-2 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-white/20 hover:shadow-lg transition-all duration-300 btn-3d">
-                        <i class="fas fa-bell"></i>
-                        <span>Notifications</span>
+                    <a href="{{ url_for('notifications') }}" class="flex items-center space-x-2 px-5 py-2.5 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-orange-50 hover:to-red-50 dark:hover:from-orange-900/20 dark:hover:to-red-900/20 transition-all duration-300 nav-item relative">
+                        <i class="fas fa-bell text-orange-500"></i>
+                        <span class="font-medium">Notifications</span>
+                        {% if current_user.unread_notifications_count() > 0 %}
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center animate-pulse">
+                            {{ current_user.unread_notifications_count() }}
+                        </span>
+                        {% endif %}
                     </a>
                 </div>
                 {% endif %}
@@ -556,7 +580,7 @@
             }
         }
 
-        console.log('SocialHub: Modern 3D UI loaded successfully!');
+        console.log('SocialSphere: Modern 3D UI loaded successfully!');
     </script>
 </body>
 </html>
