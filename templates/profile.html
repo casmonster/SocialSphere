@@ -69,8 +69,10 @@
                 <!-- Stats -->
                 <div class="row text-center mt-3 pt-3 border-top">
                     <div class="col-4">
-                        <strong class="d-block">{{ user.post_count() }}</strong>
-                        <small class="text-muted">Posts</small>
+                        <a href="{{ url_for('profile', username=user.username) }}" class="text-decoration-none">
+                            <strong class="d-block">{{ user.post_count() }}</strong>
+                            <small class="text-muted">Posts</small>
+                        </a>
                     </div>
                     <div class="col-4">
                         <a href="{{ url_for('followers', username=user.username) }}" class="text-decoration-none">

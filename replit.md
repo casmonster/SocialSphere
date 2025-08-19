@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a Flask-based social media platform called "SocialHub" that provides comprehensive social networking features including user profiles, posts with image uploads, likes, comments, reshares/reposts, following/followers system, notifications, and real-time interactions. The platform now features a public feed where all users can see and interact with posts regardless of follow status, making it a true public social media experience with modern Tailwind CSS styling and 3D effects.
+This is a Flask-based social media platform called "SocialHub" that provides comprehensive social networking features including user profiles, posts with image uploads, likes, comments, reshares/reposts, following/followers system, notifications, and real-time interactions. The platform features a public feed where all users can see and interact with posts regardless of follow status, Google OAuth integration for seamless sign-in, and modern Tailwind CSS styling with 3D effects.
 
 ## User Preferences
 
@@ -25,10 +25,13 @@ Preferred communication style: Simple, everyday language.
 - Cascade delete relationships to maintain data integrity
 
 ### Authentication & Authorization
-- Password hashing using Werkzeug's security utilities
+- **Dual Authentication System**: Email/password and Google OAuth integration
+- Password hashing using Werkzeug's security utilities for traditional accounts
 - Session-based authentication with Flask-Login
+- Google OAuth using Flask-Dance with automatic user creation
 - User registration with email and username uniqueness validation
-- Login supports both username and email
+- Login supports both username and email for traditional accounts
+- Google users can sign in without passwords using OAuth tokens
 
 ### File Upload System
 - Image upload handling for user avatars and post images

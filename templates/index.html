@@ -42,18 +42,18 @@
                         <h3 class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.get_full_name() }}</h3>
                         <p class="text-gray-500 text-sm">@{{ current_user.username }}</p>
                         <div class="grid grid-cols-3 gap-4 mt-4">
-                            <div class="text-center">
+                            <a href="{{ url_for('profile', username=current_user.username) }}" class="text-center hover:bg-white/20 rounded-lg p-2 transition-all duration-300 cursor-pointer">
                                 <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.post_count() }}</div>
                                 <div class="text-xs text-gray-500">Posts</div>
-                            </div>
-                            <div class="text-center">
+                            </a>
+                            <a href="{{ url_for('followers', username=current_user.username) }}" class="text-center hover:bg-white/20 rounded-lg p-2 transition-all duration-300 cursor-pointer">
                                 <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.follower_count() }}</div>
                                 <div class="text-xs text-gray-500">Followers</div>
-                            </div>
-                            <div class="text-center">
+                            </a>
+                            <a href="{{ url_for('following', username=current_user.username) }}" class="text-center hover:bg-white/20 rounded-lg p-2 transition-all duration-300 cursor-pointer">
                                 <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.following_count() }}</div>
                                 <div class="text-xs text-gray-500">Following</div>
-                            </div>
+                            </a>
                         </div>
                     </div>
                     <a href="{{ url_for('profile', username=current_user.username) }}" 
