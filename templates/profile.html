@@ -49,15 +49,20 @@
                     </div>
                     <div class="col-auto">
                         {% if current_user.is_authenticated and user != current_user %}
-                        {% if current_user.is_following(user) %}
-                        <a href="{{ url_for('unfollow', username=user.username) }}" class="btn btn-outline-primary">
-                            <i class="fas fa-user-minus me-1"></i>Unfollow
-                        </a>
-                        {% else %}
-                        <a href="{{ url_for('follow', username=user.username) }}" class="btn btn-primary">
-                            <i class="fas fa-user-plus me-1"></i>Follow
-                        </a>
-                        {% endif %}
+                        <div class="d-flex gap-2">
+                            {% if current_user.is_following(user) %}
+                            <a href="{{ url_for('unfollow', username=user.username) }}" class="btn btn-outline-primary">
+                                <i class="fas fa-user-minus me-1"></i>Unfollow
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('follow', username=user.username) }}" class="btn btn-primary">
+                                <i class="fas fa-user-plus me-1"></i>Follow
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('conversation', user_id=user.id) }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-envelope me-1"></i>Message
+                            </a>
+                        </div>
                         {% elif current_user == user %}
                         <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-primary">
                             <i class="fas fa-edit me-1"></i>Edit Profile

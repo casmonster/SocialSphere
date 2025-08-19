@@ -90,6 +90,9 @@ class User(UserMixin, db.Model):
     def unread_notifications_count(self):
         return self.notifications.filter_by(is_read=False).count()
     
+    def unread_messages_count(self):
+        return Message.query.filter_by(recipient_id=self.id, is_read=False).count()
+    
     def has_liked_post(self, post):
         return self.likes.filter_by(post_id=post.id).first() is not None
 
@@ -168,3 +171,14 @@ class OAuth(OAuthConsumerMixin, db.Model):
     provider_user_id = db.Column(db.String(256), unique=True, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey(User.id), nullable=False)
     user = db.relationship("User")
+
+class Message(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    sender_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    recipient_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_read = db.Column(db.Boolean, default=False)
+    
+    sender = db.relationship('User', foreign_keys=[sender_id], backref='sent_messages')
+    recipient = db.relationship('User', foreign_keys=[recipient_id], backref='received_messages')

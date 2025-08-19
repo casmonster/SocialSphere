@@ -4,7 +4,7 @@ from flask import render_template, request, redirect, url_for, flash, abort, jso
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
 from app import app, db
-from models import User, Post, Like, Comment, Notification
+from models import User, Post, Like, Comment, Notification, Message
 from forms import RegistrationForm, LoginForm, EditProfileForm, PostForm, CommentForm, SearchForm
 from utils import save_avatar, save_post_image
 
@@ -409,6 +409,95 @@ def following(username):
     page = request.args.get('page', 1, type=int)
     following = user.followed.paginate(page=page, per_page=20, error_out=False)
     return render_template('following.html', user=user, following=following)
+
+@app.errorhandler(404)
+def not_found_error(error):
+    return render_template('404.html'), 404
+
+@app.route('/messages')
+@login_required
+def messages():
+    """Messages inbox"""
+    page = request.args.get('page', 1, type=int)
+    
+    # Get conversations (unique users who have messaged with current user)
+    conversations = db.session.query(Message).filter(
+        (Message.sender_id == current_user.id) | (Message.recipient_id == current_user.id)
+    ).order_by(Message.created_at.desc()).all()
+    
+    # Group by conversation partners
+    conversation_partners = {}
+    for message in conversations:
+        partner_id = message.sender_id if message.sender_id != current_user.id else message.recipient_id
+        if partner_id not in conversation_partners:
+            partner = User.query.get(partner_id)
+            conversation_partners[partner_id] = {
+                'user': partner,
+                'last_message': message,
+                'unread_count': Message.query.filter_by(
+                    sender_id=partner_id, 
+                    recipient_id=current_user.id, 
+                    is_read=False
+                ).count()
+            }
+    
+    return render_template('messages.html', conversations=conversation_partners.values())
+
+@app.route('/messages/<int:user_id>')
+@login_required
+def conversation(user_id):
+    """View conversation with specific user"""
+    partner = User.query.get_or_404(user_id)
+    page = request.args.get('page', 1, type=int)
+    
+    # Get messages between current user and partner
+    messages = Message.query.filter(
+        ((Message.sender_id == current_user.id) & (Message.recipient_id == user_id)) |
+        ((Message.sender_id == user_id) & (Message.recipient_id == current_user.id))
+    ).order_by(Message.created_at.asc()).paginate(
+        page=page, per_page=50, error_out=False)
+    
+    # Mark messages from partner as read
+    Message.query.filter_by(
+        sender_id=user_id, 
+        recipient_id=current_user.id, 
+        is_read=False
+    ).update({'is_read': True})
+    db.session.commit()
+    
+    return render_template('conversation.html', partner=partner, messages=messages)
+
+@app.route('/send_message/<int:user_id>', methods=['POST'])
+@login_required
+def send_message(user_id):
+    """Send a message to a user"""
+    recipient = User.query.get_or_404(user_id)
+    content = request.form.get('content', '').strip()
+    
+    if not content:
+        flash('Message cannot be empty', 'danger')
+        return redirect(url_for('conversation', user_id=user_id))
+    
+    message = Message(
+        sender_id=current_user.id,
+        recipient_id=user_id,
+        content=content
+    )
+    
+    # Create notification for recipient
+    notification = Notification(
+        user_id=user_id,
+        type='message',
+        message=f'{current_user.username} sent you a message',
+        related_user_id=current_user.id
+    )
+    
+    db.session.add(message)
+    db.session.add(notification)
+    db.session.commit()
+    
+    flash('Message sent!', 'success')
+    return redirect(url_for('conversation', user_id=user_id))
 
 @app.errorhandler(404)
 def not_found_error(error):
