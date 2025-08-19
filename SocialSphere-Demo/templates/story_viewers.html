@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Story Viewers - SocialSphere{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="glass-morphism rounded-2xl p-6 mb-8 card-3d">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gradient mb-2">Story Viewers</h1>
+                <p class="text-gray-600 dark:text-gray-300">{{ viewers|length }} {% if viewers|length == 1 %}person{% else %}people{% endif %} viewed your story</p>
+            </div>
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-eye text-blue-500 text-2xl"></i>
+                <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Preview -->
+    <div class="glass-morphism rounded-2xl p-6 mb-8 card-3d">
+        <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Your Story</h2>
+        
+        <div class="flex items-center space-x-4">
+            {% if story.image_filename %}
+            <div class="w-20 h-20 rounded-xl overflow-hidden shadow-lg">
+                <img src="{{ url_for('static', filename='uploads/posts/' + story.image_filename) }}" 
+                     class="w-full h-full object-cover">
+            </div>
+            {% else %}
+            <div class="w-20 h-20 rounded-xl flex items-center justify-center text-center p-3" 
+                 style="background: linear-gradient(135deg, {{ story.background_color }}, {{ story.background_color }}aa);">
+                <p class="text-white text-xs font-medium leading-tight">
+                    {{ story.content[:50] }}{% if story.content|length > 50 %}...{% endif %}
+                </p>
+            </div>
+            {% endif %}
+            
+            <div class="flex-1">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 dark:text-gray-300">Created {{ story.created_at.strftime('%H:%M on %b %d') }}</p>
+                        <p class="text-sm text-purple-500 font-medium">{{ "%.1f"|format(story.time_remaining()) }} hours remaining</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-2xl font-bold text-blue-500">{{ story.view_count() }}</p>
+                        <p class="text-sm text-gray-500">views</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Viewers List -->
+    {% if viewers %}
+    <div class="glass-morphism rounded-2xl card-3d overflow-hidden">
+        <div class="p-6 border-b border-white/20">
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center">
+                <i class="fas fa-users text-green-500 mr-2"></i>Who Viewed Your Story
+            </h2>
+        </div>
+        
+        <div class="max-h-96 overflow-y-auto">
+            {% for view in viewers %}
+            <div class="p-4 hover:bg-white/10 transition-colors duration-300 border-b border-white/10 last:border-b-0">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        {% if view.viewer.avatar_filename %}
+                        <img src="{{ url_for('static', filename='uploads/avatars/' + view.viewer.avatar_filename) }}" 
+                             class="w-12 h-12 rounded-full object-cover border-2 border-white/20">
+                        {% else %}
+                        <div class="w-12 h-12 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center border-2 border-white/20">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h3 class="font-semibold text-gray-800 dark:text-gray-200">{{ view.viewer.username }}</h3>
+                                {% if view.viewer != current_user and current_user.is_following(view.viewer) %}
+                                <span class="px-2 py-1 bg-blue-500 text-white text-xs rounded-full">Following</span>
+                                {% endif %}
+                            </div>
+                            {% if view.viewer.first_name and view.viewer.last_name %}
+                            <p class="text-sm text-gray-500">{{ view.viewer.first_name }} {{ view.viewer.last_name }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500">{{ view.viewed_at.strftime('%H:%M') }}</p>
+                        <p class="text-xs text-gray-400">{{ view.viewed_at.strftime('%b %d') }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- No Viewers Yet -->
+    <div class="glass-morphism rounded-2xl p-12 text-center card-3d">
+        <div class="space-y-4">
+            <div class="w-20 h-20 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full mx-auto flex items-center justify-center">
+                <i class="fas fa-eye-slash text-white text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-2">No Viewers Yet</h3>
+                <p class="text-gray-600 dark:text-gray-400">Your story hasn't been viewed by anyone yet. Share it to get more visibility!</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Back Button -->
+    <div class="mt-8 text-center">
+        <a href="{{ url_for('view_story', story_id=story.id) }}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d mr-4">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Story
+        </a>
+        <a href="{{ url_for('stories') }}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+            <i class="fas fa-home mr-2"></i>All Stories
+        </a>
+    </div>
+</div>
+{% endblock %}

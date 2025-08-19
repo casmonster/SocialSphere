@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>
+                <i class="fas fa-bell me-2"></i>Notifications
+            </h4>
+        </div>
+
+        {% if notifications.items %}
+        {% for notification in notifications.items %}
+        <div class="card mb-3 {% if not notification.is_read %}border-primary{% endif %}">
+            <div class="card-body">
+                <div class="d-flex">
+                    {% if notification.related_user and notification.related_user.avatar_filename %}
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + notification.related_user.avatar_filename) }}" 
+                         class="rounded-circle me-3" width="50" height="50" alt="Avatar">
+                    {% else %}
+                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3" 
+                         style="width: 50px; height: 50px;">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    {% endif %}
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                {% if notification.type == 'like' %}
+                                <i class="fas fa-heart text-danger me-2"></i>
+                                {% elif notification.type == 'comment' %}
+                                <i class="fas fa-comment text-primary me-2"></i>
+                                {% elif notification.type == 'follow' %}
+                                <i class="fas fa-user-plus text-success me-2"></i>
+                                {% endif %}
+                                <strong>{{ notification.message }}</strong>
+                                {% if not notification.is_read %}
+                                <span class="badge bg-primary ms-2">New</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ notification.created_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                        </div>
+                        
+                        {% if notification.related_post %}
+                        <div class="mt-2">
+                            <small class="text-muted">Post: </small>
+                            <a href="{{ url_for('post_detail', id=notification.related_post.id) }}" 
+                               class="text-decoration-none">
+                                {{ notification.related_post.content[:100] }}{% if notification.related_post.content|length > 100 %}...{% endif %}
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        {% if notification.related_user %}
+                        <div class="mt-2">
+                            <a href="{{ url_for('profile', username=notification.related_user.username) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                View Profile
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Pagination -->
+        {% if notifications.pages > 1 %}
+        <nav aria-label="Notifications pagination">
+            <ul class="pagination justify-content-center">
+                {% if notifications.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('notifications', page=notifications.prev_num) }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in notifications.iter_pages() %}
+                {% if page_num %}
+                {% if page_num != notifications.page %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('notifications', page=page_num) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_num }}</span>
+                </li>
+                {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if notifications.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('notifications', page=notifications.next_num) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-bell fa-3x text-muted mb-3"></i>
+                <h5>No notifications</h5>
+                <p class="text-muted">You're all caught up! Notifications will appear here when people interact with your posts.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

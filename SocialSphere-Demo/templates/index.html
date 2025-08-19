@@ -1,0 +1,693 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if current_user.is_authenticated %}
+    <!-- Welcome Section -->
+    <div class="mb-8">
+        <div class="glass-morphism rounded-3xl p-8 text-center card-3d">
+            <div class="space-y-4">
+                <div class="flex justify-center">
+                    <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center animate-float">
+                        <i class="fas fa-rocket text-white text-3xl"></i>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-bold text-gradient">Welcome back, {{ current_user.username }}!</h2>
+                <p class="text-gray-600 dark:text-gray-300 text-lg">Share your thoughts and connect with friends</p>
+                <a href="{{ url_for('create_post') }}" class="inline-flex items-center px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+                    <i class="fas fa-plus mr-2"></i>Create New Post
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Left Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Profile Card -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <div class="text-center space-y-4">
+                    <div class="relative">
+                        {% if current_user.avatar_filename %}
+                        <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar_filename) }}" 
+                             class="w-20 h-20 rounded-full mx-auto border-4 border-white/30 shadow-lg object-cover" alt="Avatar">
+                        {% else %}
+                        <div class="w-20 h-20 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full mx-auto border-4 border-white/30 shadow-lg flex items-center justify-center">
+                            <i class="fas fa-user text-white text-2xl"></i>
+                        </div>
+                        {% endif %}
+                        <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.get_full_name() }}</h3>
+                        <p class="text-gray-500 text-sm">@{{ current_user.username }}</p>
+                        <div class="grid grid-cols-3 gap-4 mt-4">
+                            <a href="{{ url_for('profile', username=current_user.username) }}" class="text-center hover:bg-white/20 rounded-lg p-2 transition-all duration-300 cursor-pointer">
+                                <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.post_count() }}</div>
+                                <div class="text-xs text-gray-500">Posts</div>
+                            </a>
+                            <a href="{{ url_for('followers', username=current_user.username) }}" class="text-center hover:bg-white/20 rounded-lg p-2 transition-all duration-300 cursor-pointer">
+                                <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.follower_count() }}</div>
+                                <div class="text-xs text-gray-500">Followers</div>
+                            </a>
+                            <a href="{{ url_for('following', username=current_user.username) }}" class="text-center hover:bg-white/20 rounded-lg p-2 transition-all duration-300 cursor-pointer">
+                                <div class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.following_count() }}</div>
+                                <div class="text-xs text-gray-500">Following</div>
+                            </a>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('profile', username=current_user.username) }}" 
+                       class="inline-flex items-center px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full hover:bg-white/30 transition-all duration-300 btn-3d">
+                        <i class="fas fa-user mr-2"></i>View Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <h3 class="font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                    <i class="fas fa-bolt text-yellow-500 mr-2"></i>Quick Actions
+                </h3>
+                <div class="space-y-2">
+                    <a href="{{ url_for('create_post') }}" class="flex items-center p-3 rounded-xl hover:bg-white/20 transition-all duration-300 btn-3d group">
+                        <i class="fas fa-plus text-blue-500 mr-3 group-hover:scale-110 transition-transform"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Create Post</span>
+                    </a>
+                    <a href="{{ url_for('explore') }}" class="flex items-center p-3 rounded-xl hover:bg-white/20 transition-all duration-300 btn-3d group">
+                        <i class="fas fa-compass text-green-500 mr-3 group-hover:scale-110 transition-transform"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Explore</span>
+                    </a>
+                    <a href="{{ url_for('edit_profile') }}" class="flex items-center p-3 rounded-xl hover:bg-white/20 transition-all duration-300 btn-3d group">
+                        <i class="fas fa-edit text-orange-500 mr-3 group-hover:scale-110 transition-transform"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Edit Profile</span>
+                    </a>
+                    <a href="{{ url_for('stories') }}" class="flex items-center p-3 rounded-xl hover:bg-white/20 transition-all duration-300 btn-3d group">
+                        <i class="fas fa-clock text-purple-500 mr-3 group-hover:scale-110 transition-transform"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Stories</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Stories Section -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold text-gray-800 dark:text-gray-200 flex items-center">
+                        <i class="fas fa-clock text-purple-500 mr-2"></i>Stories
+                    </h3>
+                    <a href="{{ url_for('stories') }}" class="text-purple-500 hover:text-purple-600 text-sm font-medium">View All</a>
+                </div>
+                
+                <!-- Stories Preview -->
+                <div class="space-y-3">
+                    <!-- Current User's Story / Add Story -->
+                    <div class="flex items-center space-x-3">
+                        {% if current_user.has_active_story() %}
+                        <a href="{{ url_for('user_stories', username=current_user.username) }}" class="flex items-center space-x-3 w-full p-2 rounded-xl hover:bg-white/20 transition-all duration-300">
+                            <div class="w-12 h-12 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 rounded-full p-0.5 animate-pulse-slow">
+                                <div class="w-full h-full rounded-full bg-white dark:bg-gray-800 p-0.5">
+                                    {% if current_user.avatar_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar_filename) }}" 
+                                         class="w-full h-full rounded-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
+                                        <i class="fas fa-user text-white text-xs"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Your Story</p>
+                                <p class="text-xs text-purple-500">{{ current_user.active_stories().count() }} active</p>
+                            </div>
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('create_story') }}" class="flex items-center space-x-3 w-full p-2 rounded-xl hover:bg-white/20 transition-all duration-300">
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
+                                <i class="fas fa-plus text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Add Story</p>
+                                <p class="text-xs text-gray-500">Share your moment</p>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Friends' Stories Preview -->
+                    {% for user in current_user.followed.limit(3) %}
+                    {% if user.has_active_story() %}
+                    <div class="flex items-center space-x-3">
+                        <a href="{{ url_for('user_stories', username=user.username) }}" class="flex items-center space-x-3 w-full p-2 rounded-xl hover:bg-white/20 transition-all duration-300">
+                            <div class="w-12 h-12 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 rounded-full p-0.5 animate-pulse-slow">
+                                <div class="w-full h-full rounded-full bg-white dark:bg-gray-800 p-0.5">
+                                    {% if user.avatar_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/avatars/' + user.avatar_filename) }}" 
+                                         class="w-full h-full rounded-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
+                                        <i class="fas fa-user text-white text-xs"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">{{ user.username }}</p>
+                                <p class="text-xs text-orange-500">{{ user.active_stories().count() }} {% if user.active_stories().count() == 1 %}story{% else %}stories{% endif %}</p>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    <!-- No stories message -->
+                    {% set has_followed_stories = false %}
+                    {% for user in current_user.followed.limit(3) %}
+                        {% if user.has_active_story() %}
+                            {% set has_followed_stories = true %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if not current_user.has_active_story() and not has_followed_stories %}
+                    <div class="text-center py-4">
+                        <div class="text-gray-400 dark:text-gray-500">
+                            <i class="fas fa-clock text-2xl mb-2"></i>
+                            <p class="text-xs">No stories yet</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Feed -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Create Post Card -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <div class="flex items-center space-x-4">
+                    {% if current_user.avatar_filename %}
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar_filename) }}" 
+                         class="w-12 h-12 rounded-full object-cover border-2 border-white/30" alt="Avatar">
+                    {% else %}
+                    <div class="w-12 h-12 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center border-2 border-white/30">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    {% endif %}
+                    <a href="{{ url_for('create_post') }}" class="flex-1 px-6 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-gray-600 dark:text-gray-400 hover:bg-white/30 transition-all duration-300 btn-3d">
+                        What's on your mind, {{ current_user.username }}?
+                    </a>
+                </div>
+            </div>
+            
+            {% if posts and posts.items %}
+                {% for post in posts.items %}
+                <div class="glass-morphism rounded-2xl overflow-hidden card-3d hover:shadow-2xl transition-all duration-300">
+                    {% set display_post = post.get_display_post() %}
+                    
+                    <!-- Reshare Header (if this is a reshare) -->
+                    {% if post.is_reshare %}
+                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-white/20">
+                        <div class="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
+                            <i class="fas fa-retweet"></i>
+                            <span class="text-sm font-medium">{{ post.author.username }} reshared</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Post Header -->
+                    <div class="p-6 border-b border-white/20">
+                        <div class="flex items-center space-x-3">
+                            {% if display_post.author.avatar_filename %}
+                            <img src="{{ url_for('static', filename='uploads/avatars/' + display_post.author.avatar_filename) }}" 
+                                 class="w-12 h-12 rounded-full object-cover border-2 border-white/30" alt="Avatar">
+                            {% else %}
+                            <div class="w-12 h-12 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center border-2 border-white/30">
+                                <i class="fas fa-user text-white"></i>
+                            </div>
+                            {% endif %}
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800 dark:text-gray-200">
+                                    <a href="{{ url_for('profile', username=display_post.author.username) }}" class="hover:text-blue-500 transition-colors">
+                                        {{ display_post.author.get_full_name() }}
+                                    </a>
+                                </h4>
+                                <p class="text-gray-500 text-sm">@{{ display_post.author.username }} • {{ display_post.created_at.strftime('%b %d, %Y at %I:%M %p') if display_post.created_at else 'Just now' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Post Content -->
+                    <div class="p-6">
+                        {% if display_post.content %}
+                        <p class="text-gray-700 dark:text-gray-300 mb-4">{{ display_post.content }}</p>
+                        {% endif %}
+                        {% if display_post.image_filename %}
+                        <img src="{{ url_for('static', filename='uploads/posts/' + display_post.image_filename) }}" 
+                             class="w-full rounded-xl object-cover max-h-96" alt="Post image">
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Post Actions -->
+                    <div class="p-6 border-t border-white/20">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <!-- Like Button -->
+                                <button type="button" class="flex items-center space-x-2 px-4 py-2 rounded-full hover:bg-white/20 transition-all duration-300 btn-3d group like-btn" 
+                                        data-post-id="{{ display_post.id }}" 
+                                        {% if display_post.is_liked_by(current_user) %}data-liked="true"{% endif %}>
+                                    <i class="fas fa-heart {% if display_post.is_liked_by(current_user) %}text-red-500{% else %}text-gray-500{% endif %} group-hover:scale-125 transition-transform"></i>
+                                    <span class="text-gray-600 dark:text-gray-400 like-count">{{ display_post.like_count() }}</span>
+                                </button>
+                                
+                                <!-- Comment Button -->
+                                <a href="{{ url_for('post_detail', id=display_post.id) }}" class="flex items-center space-x-2 px-4 py-2 rounded-full hover:bg-white/20 transition-all duration-300 btn-3d group">
+                                    <i class="fas fa-comment text-gray-500 group-hover:text-blue-500 group-hover:scale-125 transition-all"></i>
+                                    <span class="text-gray-600 dark:text-gray-400">{{ display_post.comment_count() }}</span>
+                                </a>
+                                
+                                <!-- Reshare Button -->
+                                {% if current_user.is_authenticated %}
+                                <button type="button" class="flex items-center space-x-2 px-4 py-2 rounded-full hover:bg-white/20 transition-all duration-300 btn-3d group reshare-btn" 
+                                        data-post-id="{{ display_post.id }}" 
+                                        {% if display_post.is_reshared_by(current_user) %}data-reshared="true"{% endif %}>
+                                    <i class="fas fa-retweet {% if display_post.is_reshared_by(current_user) %}text-green-500{% else %}text-gray-500{% endif %} group-hover:scale-125 transition-transform"></i>
+                                    <span class="text-gray-600 dark:text-gray-400 reshare-count">{{ display_post.reshare_count() }}</span>
+                                </button>
+                                
+                                <!-- Share Button -->
+                                <button type="button" class="flex items-center space-x-2 px-4 py-2 rounded-full hover:bg-white/20 transition-all duration-300 btn-3d group share-btn" 
+                                        data-post-id="{{ display_post.id }}">
+                                    <i class="fas fa-share text-gray-500 group-hover:text-purple-500 group-hover:scale-125 transition-all"></i>
+                                    <span class="text-gray-600 dark:text-gray-400">Share</span>
+                                </button>
+                                {% endif %}
+                            </div>
+                            
+                            <a href="{{ url_for('post_detail', id=display_post.id) }}" class="text-gray-500 hover:text-blue-500 transition-colors text-sm">
+                                View details →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- Pagination -->
+                {% if posts.pages > 1 %}
+                <div class="flex justify-center">
+                    <nav class="flex items-center space-x-2">
+                        {% if posts.has_prev %}
+                        <a href="{{ url_for('index', page=posts.prev_num) }}" 
+                           class="px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 btn-3d">
+                            Previous
+                        </a>
+                        {% endif %}
+                        
+                        {% for page_num in posts.iter_pages() %}
+                        {% if page_num %}
+                        {% if page_num != posts.page %}
+                        <a href="{{ url_for('index', page=page_num) }}" 
+                           class="px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 btn-3d">
+                            {{ page_num }}
+                        </a>
+                        {% else %}
+                        <span class="px-4 py-2 bg-blue-500 text-white rounded-lg">{{ page_num }}</span>
+                        {% endif %}
+                        {% else %}
+                        <span class="px-4 py-2 text-gray-500">...</span>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if posts.has_next %}
+                        <a href="{{ url_for('index', page=posts.next_num) }}" 
+                           class="px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 btn-3d">
+                            Next
+                        </a>
+                        {% endif %}
+                    </nav>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="glass-morphism rounded-2xl p-12 text-center card-3d">
+                    <div class="space-y-6">
+                        <div class="w-24 h-24 bg-gradient-to-br from-gray-300 to-gray-500 rounded-full mx-auto flex items-center justify-center animate-bounce-gentle">
+                            <i class="fas fa-users text-white text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-2">Welcome to SocialHub!</h3>
+                            <p class="text-gray-600 dark:text-gray-400">Follow some users to see their posts in your feed, or check out the explore page to discover new content.</p>
+                        </div>
+                        <a href="{{ url_for('explore') }}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+                            <i class="fas fa-compass mr-2"></i>Explore Posts
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Trending/Stats -->
+            <div class="glass-morphism rounded-2xl p-6 card-3d">
+                <h3 class="font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                    <i class="fas fa-chart-line text-green-500 mr-2"></i>Your Activity
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-edit text-white text-xs"></i>
+                            </div>
+                            <span class="text-gray-700 dark:text-gray-300 text-sm">Posts Created</span>
+                        </div>
+                        <span class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.post_count() }}</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-users text-white text-xs"></i>
+                            </div>
+                            <span class="text-gray-700 dark:text-gray-300 text-sm">Connections</span>
+                        </div>
+                        <span class="font-bold text-gray-800 dark:text-gray-200">{{ current_user.following_count() }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <!-- Landing Page for Non-authenticated Users -->
+    <div class="space-y-16">
+        <!-- Hero Section -->
+        <div class="relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="space-y-4">
+                        <h1 class="text-5xl lg:text-6xl font-bold text-gradient leading-tight">
+                            Welcome to SocialHub
+                        </h1>
+                        <p class="text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
+                            Connect with friends, share your thoughts, and discover amazing content in our vibrant social community.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="{{ url_for('register') }}" class="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d text-center">
+                            <i class="fas fa-user-plus mr-2"></i>Join Now
+                        </a>
+                        <a href="{{ url_for('login') }}" class="px-8 py-4 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-full hover:border-blue-500 hover:text-blue-500 transform hover:-translate-y-1 transition-all duration-300 btn-3d text-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                        </a>
+                    </div>
+                </div>
+                <div class="relative perspective-1000">
+                    <div class="w-80 h-80 mx-auto transform-gpu rotate-y-12 rotate-x-12 card-3d">
+                        <div class="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 rounded-3xl shadow-2xl transform-gpu rotate-y-6 rotate-x-6 animate-float">
+                            <div class="w-full h-full bg-gradient-to-tr from-blue-300 to-purple-500 rounded-3xl flex items-center justify-center transform translate-z-4">
+                                <i class="fas fa-users text-white text-8xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="space-y-12">
+            <div class="text-center space-y-4">
+                <h2 class="text-4xl font-bold text-gray-800 dark:text-gray-200">Why Choose SocialHub?</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-morphism rounded-2xl p-8 text-center card-3d hover:shadow-2xl transition-all duration-300 group">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-share-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">Share & Connect</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Share your thoughts, photos, and experiences with friends and followers.</p>
+                </div>
+                
+                <div class="glass-morphism rounded-2xl p-8 text-center card-3d hover:shadow-2xl transition-all duration-300 group">
+                    <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-heart text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">Like & Comment</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Engage with content through likes, comments, and meaningful conversations.</p>
+                </div>
+                
+                <div class="glass-morphism rounded-2xl p-8 text-center card-3d hover:shadow-2xl transition-all duration-300 group">
+                    <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-compass text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">Discover & Explore</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Find new people to follow and discover trending content in your community.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Share Modal -->
+<div id="shareModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+    <div class="glass-morphism rounded-2xl p-6 w-full max-w-md card-3d">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">Share Post</h3>
+            <button id="closeShareModal" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <div id="sharePostContent" class="mb-4 p-4 bg-white/10 rounded-xl">
+            <!-- Post content will be dynamically inserted here -->
+        </div>
+        
+        <form id="shareForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Add your comment (optional):</label>
+                <textarea id="shareComment" rows="3" 
+                         class="w-full px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/30 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-gray-800 dark:text-gray-200 placeholder-gray-500"
+                         placeholder="What do you think about this post?"></textarea>
+            </div>
+            
+            <div class="flex space-x-3">
+                <button type="button" id="shareAsReshare" 
+                        class="flex-1 px-4 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+                    <i class="fas fa-retweet mr-2"></i>Reshare
+                </button>
+                <button type="button" id="shareAsNew" 
+                        class="flex-1 px-4 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+                    <i class="fas fa-share mr-2"></i>Share as New
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Like and Reshare functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Like functionality
+    document.querySelectorAll('.like-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const postId = this.dataset.postId;
+            const isLiked = this.dataset.liked === 'true';
+            const heartIcon = this.querySelector('i');
+            const likeCount = this.querySelector('.like-count');
+            
+            fetch(`/like/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update like count
+                    likeCount.textContent = data.like_count;
+                    
+                    // Update heart icon and state
+                    if (data.liked) {
+                        heartIcon.classList.remove('text-gray-500');
+                        heartIcon.classList.add('text-red-500');
+                        this.dataset.liked = 'true';
+                    } else {
+                        heartIcon.classList.remove('text-red-500');
+                        heartIcon.classList.add('text-gray-500');
+                        this.dataset.liked = 'false';
+                    }
+                    
+                    // Add animation
+                    heartIcon.classList.add('animate-pulse');
+                    setTimeout(() => heartIcon.classList.remove('animate-pulse'), 500);
+                }
+            });
+        });
+    });
+    
+    // Reshare functionality
+    document.querySelectorAll('.reshare-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const postId = this.dataset.postId;
+            const isReshared = this.dataset.reshared === 'true';
+            const reshareIcon = this.querySelector('i');
+            const reshareCount = this.querySelector('.reshare-count');
+            
+            fetch(`/reshare/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update reshare count
+                    reshareCount.textContent = data.reshare_count;
+                    
+                    // Update icon and state
+                    if (data.reshared) {
+                        reshareIcon.classList.remove('text-gray-500');
+                        reshareIcon.classList.add('text-green-500');
+                        this.dataset.reshared = 'true';
+                    } else {
+                        reshareIcon.classList.remove('text-green-500');
+                        reshareIcon.classList.add('text-gray-500');
+                        this.dataset.reshared = 'false';
+                    }
+                    
+                    // Add animation
+                    reshareIcon.classList.add('animate-pulse');
+                    setTimeout(() => reshareIcon.classList.remove('animate-pulse'), 500);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+    });
+    
+    // Share functionality
+    let currentSharePostId = null;
+    const shareModal = document.getElementById('shareModal');
+    const sharePostContent = document.getElementById('sharePostContent');
+    const shareComment = document.getElementById('shareComment');
+    
+    // Share button click handlers
+    document.querySelectorAll('.share-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            currentSharePostId = this.dataset.postId;
+            
+            // Get the post element to extract content
+            const postElement = this.closest('.glass-morphism');
+            const authorName = postElement.querySelector('h4 a').textContent.trim();
+            const postContent = postElement.querySelector('.p-6 p')?.textContent.trim() || '';
+            const postImage = postElement.querySelector('.p-6 img');
+            
+            // Populate modal with post content
+            sharePostContent.innerHTML = `
+                <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">Sharing post by ${authorName}</div>
+                ${postContent ? `<p class="text-gray-700 dark:text-gray-300 mb-2">${postContent}</p>` : ''}
+                ${postImage ? `<img src="${postImage.src}" class="w-full rounded-lg max-h-32 object-cover" alt="Post image">` : ''}
+            `;
+            
+            shareModal.classList.remove('hidden');
+        });
+    });
+    
+    // Close modal
+    document.getElementById('closeShareModal').addEventListener('click', function() {
+        shareModal.classList.add('hidden');
+        shareComment.value = '';
+        currentSharePostId = null;
+    });
+    
+    // Close modal on backdrop click
+    shareModal.addEventListener('click', function(e) {
+        if (e.target === shareModal) {
+            shareModal.classList.add('hidden');
+            shareComment.value = '';
+            currentSharePostId = null;
+        }
+    });
+    
+    // Share as reshare
+    document.getElementById('shareAsReshare').addEventListener('click', function() {
+        if (!currentSharePostId) return;
+        
+        fetch(`/reshare/${currentSharePostId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                shareModal.classList.add('hidden');
+                shareComment.value = '';
+                
+                // Update the reshare button in the post
+                const originalButton = document.querySelector(`.reshare-btn[data-post-id="${currentSharePostId}"]`);
+                if (originalButton) {
+                    const reshareIcon = originalButton.querySelector('i');
+                    const reshareCount = originalButton.querySelector('.reshare-count');
+                    
+                    reshareCount.textContent = data.reshare_count;
+                    
+                    if (data.reshared) {
+                        reshareIcon.classList.remove('text-gray-500');
+                        reshareIcon.classList.add('text-green-500');
+                        originalButton.dataset.reshared = 'true';
+                    } else {
+                        reshareIcon.classList.remove('text-green-500');
+                        reshareIcon.classList.add('text-gray-500');
+                        originalButton.dataset.reshared = 'false';
+                    }
+                }
+                
+                // Show success message
+                alert('Post reshared successfully!');
+                
+                // Optionally reload the page to show the new reshare in feed
+                setTimeout(() => window.location.reload(), 1000);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error sharing post. Please try again.');
+        });
+    });
+    
+    // Share as new post
+    document.getElementById('shareAsNew').addEventListener('click', function() {
+        if (!currentSharePostId) return;
+        
+        const comment = shareComment.value.trim();
+        if (!comment) {
+            alert('Please add a comment when sharing as a new post.');
+            return;
+        }
+        
+        // Create a new post with reference to the original
+        fetch(`/share_post/${currentSharePostId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `comment=${encodeURIComponent(comment)}`
+        })
+        .then(response => {
+            if (response.redirected || response.ok) {
+                shareModal.classList.add('hidden');
+                shareComment.value = '';
+                alert('Post shared successfully!');
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error creating post. Please try again.');
+        });
+    });
+});
+</script>
+{% endblock %}

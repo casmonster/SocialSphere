@@ -450,19 +450,26 @@ def conversation(user_id):
     partner = User.query.get_or_404(user_id)
     page = request.args.get('page', 1, type=int)
     
-    # Get messages between current user and partner
-    messages = Message.query.filter(
-        ((Message.sender_id == current_user.id) & (Message.recipient_id == user_id)) |
-        ((Message.sender_id == user_id) & (Message.recipient_id == current_user.id))
-    ).order_by(Message.created_at.asc()).paginate(
-        page=page, per_page=50, error_out=False)
+    # Get messages between current user and partner with proper query
+    messages_query = Message.query.filter(
+        db.or_(
+            db.and_(Message.sender_id == current_user.id, Message.recipient_id == user_id),
+            db.and_(Message.sender_id == user_id, Message.recipient_id == current_user.id)
+        )
+    ).order_by(Message.created_at.asc())
+    
+    messages = messages_query.paginate(page=page, per_page=50, error_out=False)
     
     # Mark messages from partner as read
-    Message.query.filter_by(
+    unread_messages = Message.query.filter_by(
         sender_id=user_id, 
         recipient_id=current_user.id, 
         is_read=False
-    ).update({'is_read': True})
+    ).all()
+    
+    for msg in unread_messages:
+        msg.is_read = True
+    
     db.session.commit()
     
     return render_template('conversation.html', partner=partner, messages=messages)

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Create Story - SocialSphere{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="glass-morphism rounded-2xl p-6 mb-8 card-3d">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gradient mb-2">Create Story</h1>
+                <p class="text-gray-600 dark:text-gray-300">Share a moment that disappears in 24 hours</p>
+            </div>
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-clock text-pink-500 text-2xl animate-pulse"></i>
+                <div class="w-3 h-3 bg-pink-500 rounded-full animate-bounce"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Creation Form -->
+    <div class="glass-morphism rounded-2xl card-3d overflow-hidden">
+        <div class="p-6">
+            <form method="POST" enctype="multipart/form-data" id="story-form">
+                {{ form.hidden_tag() }}
+                
+                <!-- Story Preview -->
+                <div class="mb-6">
+                    <div class="aspect-w-9 aspect-h-16 max-w-xs mx-auto">
+                        <div id="story-preview" class="w-full h-96 rounded-2xl overflow-hidden shadow-2xl card-3d transition-all duration-300"
+                             style="background: linear-gradient(135deg, #4F46E5, #7C3AED);">
+                            
+                            <!-- Image Preview -->
+                            <div id="image-preview-container" class="hidden w-full h-full relative">
+                                <img id="story-image-preview" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                                <div id="text-overlay" class="absolute bottom-4 left-4 right-4 text-white"></div>
+                            </div>
+                            
+                            <!-- Text Preview -->
+                            <div id="text-preview-container" class="flex items-center justify-center h-full p-6 text-center">
+                                <div id="story-text-preview" class="text-white text-xl font-medium leading-relaxed">
+                                    Tap to add text or upload an image...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Form Fields -->
+                <div class="space-y-6">
+                    <!-- Text Content -->
+                    <div>
+                        {{ form.content.label(class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2") }}
+                        {{ form.content(class="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-gray-700 dark:text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300", 
+                                       placeholder="What's happening?", 
+                                       oninput="updatePreview()", 
+                                       rows="3") }}
+                        {% if form.content.errors %}
+                        <div class="text-red-500 text-sm mt-1">
+                            {% for error in form.content.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Image Upload -->
+                    <div>
+                        {{ form.image.label(class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2") }}
+                        <div class="relative">
+                            {{ form.image(class="hidden", id="image-input", onchange="previewImage(event)") }}
+                            <label for="image-input" class="flex items-center justify-center w-full px-4 py-6 bg-white/20 backdrop-blur-sm border-2 border-dashed border-white/30 rounded-xl cursor-pointer hover:bg-white/30 transition-all duration-300">
+                                <div class="text-center">
+                                    <i class="fas fa-camera text-pink-500 text-2xl mb-2"></i>
+                                    <p class="text-gray-700 dark:text-gray-300 font-medium">Click to add photo or video</p>
+                                    <p class="text-gray-500 text-sm mt-1">JPG, PNG, GIF, MP4, MOV</p>
+                                </div>
+                            </label>
+                        </div>
+                        {% if form.image.errors %}
+                        <div class="text-red-500 text-sm mt-1">
+                            {% for error in form.image.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Remove Image Button -->
+                        <button type="button" id="remove-image" class="hidden mt-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors duration-300" onclick="removeImage()">
+                            <i class="fas fa-trash mr-2"></i>Remove Image
+                        </button>
+                    </div>
+                    
+                    <!-- Background Color Picker -->
+                    <div id="color-picker-section">
+                        {{ form.background_color.label(class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2") }}
+                        <div class="flex items-center space-x-3">
+                            {{ form.background_color(class="w-12 h-12 rounded-lg border-2 border-white shadow-lg cursor-pointer", onchange="updatePreview()") }}
+                            <div class="flex space-x-2">
+                                <button type="button" class="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-red-500 border-2 border-white shadow-md hover:scale-110 transition-transform duration-300" onclick="setColor('#EC4899')"></button>
+                                <button type="button" class="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 border-2 border-white shadow-md hover:scale-110 transition-transform duration-300" onclick="setColor('#8B5CF6')"></button>
+                                <button type="button" class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 border-2 border-white shadow-md hover:scale-110 transition-transform duration-300" onclick="setColor('#3B82F6')"></button>
+                                <button type="button" class="w-8 h-8 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 border-2 border-white shadow-md hover:scale-110 transition-transform duration-300" onclick="setColor('#10B981')"></button>
+                                <button type="button" class="w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500 border-2 border-white shadow-md hover:scale-110 transition-transform duration-300" onclick="setColor('#F59E0B')"></button>
+                                <button type="button" class="w-8 h-8 rounded-full bg-gradient-to-r from-gray-700 to-gray-900 border-2 border-white shadow-md hover:scale-110 transition-transform duration-300" onclick="setColor('#374151')"></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex items-center justify-between pt-4 border-t border-white/20">
+                        <a href="{{ url_for('stories') }}" class="px-6 py-3 bg-gray-500 text-white font-semibold rounded-xl hover:bg-gray-600 transition-colors duration-300">
+                            <i class="fas fa-times mr-2"></i>Cancel
+                        </a>
+                        
+                        {{ form.submit(class="px-8 py-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-semibold rounded-xl hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d") }}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let hasImage = false;
+
+function updatePreview() {
+    const textContent = document.getElementById('content').value;
+    const backgroundColor = document.getElementById('background_color').value;
+    const storyPreview = document.getElementById('story-preview');
+    const textPreviewContainer = document.getElementById('text-preview-container');
+    const textPreview = document.getElementById('story-text-preview');
+    const textOverlay = document.getElementById('text-overlay');
+    
+    if (!hasImage) {
+        // Update background color
+        storyPreview.style.background = `linear-gradient(135deg, ${backgroundColor}, ${backgroundColor}aa)`;
+        
+        // Update text content
+        if (textContent.trim()) {
+            textPreview.textContent = textContent;
+            textPreview.style.fontSize = textContent.length > 100 ? '18px' : textContent.length > 50 ? '20px' : '24px';
+        } else {
+            textPreview.textContent = 'Tap to add text or upload an image...';
+            textPreview.style.fontSize = '20px';
+        }
+    } else {
+        // Update text overlay for images
+        if (textContent.trim()) {
+            textOverlay.textContent = textContent;
+            textOverlay.style.display = 'block';
+        } else {
+            textOverlay.style.display = 'none';
+        }
+    }
+}
+
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            hasImage = true;
+            
+            const imagePreviewContainer = document.getElementById('image-preview-container');
+            const textPreviewContainer = document.getElementById('text-preview-container');
+            const storyImagePreview = document.getElementById('story-image-preview');
+            const colorPickerSection = document.getElementById('color-picker-section');
+            const removeImageBtn = document.getElementById('remove-image');
+            
+            // Show image preview, hide text preview
+            storyImagePreview.src = e.target.result;
+            imagePreviewContainer.classList.remove('hidden');
+            textPreviewContainer.classList.add('hidden');
+            colorPickerSection.classList.add('hidden');
+            removeImageBtn.classList.remove('hidden');
+            
+            // Update text overlay
+            updatePreview();
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function removeImage() {
+    hasImage = false;
+    
+    const imageInput = document.getElementById('image-input');
+    const imagePreviewContainer = document.getElementById('image-preview-container');
+    const textPreviewContainer = document.getElementById('text-preview-container');
+    const colorPickerSection = document.getElementById('color-picker-section');
+    const removeImageBtn = document.getElementById('remove-image');
+    
+    // Reset file input
+    imageInput.value = '';
+    
+    // Show text preview, hide image preview
+    imagePreviewContainer.classList.add('hidden');
+    textPreviewContainer.classList.remove('hidden');
+    colorPickerSection.classList.remove('hidden');
+    removeImageBtn.classList.add('hidden');
+    
+    // Update preview
+    updatePreview();
+}
+
+function setColor(color) {
+    document.getElementById('background_color').value = color;
+    updatePreview();
+}
+
+// Initialize preview
+document.addEventListener('DOMContentLoaded', function() {
+    updatePreview();
+});
+</script>
+{% endblock %}
