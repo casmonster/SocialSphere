@@ -722,6 +722,30 @@ def delete_story(story_id):
     flash('Story deleted successfully', 'success')
     return redirect(url_for('stories'))
 
+@app.route('/delete_post/<int:post_id>', methods=['POST'])
+@login_required
+def delete_post(post_id):
+    """Delete a post"""
+    post = Post.query.get_or_404(post_id)
+    
+    if post.author != current_user:
+        abort(403)
+    
+    # Delete image file if exists
+    if post.image_filename:
+        try:
+            image_path = os.path.join(current_app.root_path, 'static', 'uploads', 'posts', post.image_filename)
+            if os.path.exists(image_path):
+                os.remove(image_path)
+        except:
+            pass  # File might not exist
+    
+    db.session.delete(post)
+    db.session.commit()
+    
+    flash('Post deleted successfully', 'success')
+    return redirect(url_for('index'))
+
 @app.errorhandler(500)
 def internal_error(error):
     db.session.rollback()
