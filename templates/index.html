@@ -460,6 +460,83 @@
                 </div>
             </div>
         </div>
+
+        <!-- Testimonials Section -->
+        <div class="space-y-12">
+            <div class="text-center space-y-4">
+                <h2 class="text-4xl font-bold text-gray-800 dark:text-gray-200">What Our Community Says</h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300">Real testimonials from real users</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="glass-morphism rounded-2xl p-8 card-3d hover:shadow-2xl transition-all duration-300">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-br from-pink-400 to-red-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                            S
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="font-semibold text-gray-800 dark:text-gray-200">Sarah Chen</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Digital Artist</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 italic mb-4">"Finally, a platform that puts community first! The story feature is perfect for sharing my creative process, and I love how engaged everyone is here."</p>
+                    <div class="flex text-yellow-400">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="glass-morphism rounded-2xl p-8 card-3d hover:shadow-2xl transition-all duration-300">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                            M
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="font-semibold text-gray-800 dark:text-gray-200">Marcus Johnson</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Tech Entrepreneur</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 italic mb-4">"SocialSphere feels like what social media should be - genuine connections without the noise. The messaging system is incredibly smooth and the interface is beautiful."</p>
+                    <div class="flex text-yellow-400">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="glass-morphism rounded-2xl p-8 card-3d hover:shadow-2xl transition-all duration-300">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                            A
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="font-semibold text-gray-800 dark:text-gray-200">Aisha Patel</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Content Creator</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 italic mb-4">"I've tried every social platform out there, but SocialSphere has the best balance of features and simplicity. The notification system keeps me connected without being overwhelming."</p>
+                    <div class="flex text-yellow-400">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="glass-morphism rounded-2xl p-12 text-center card-3d">
+            <div class="space-y-6">
+                <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-200">Ready to Join SocialSphere?</h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300">Join thousands of users sharing authentic moments</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{{ url_for('register') }}" class="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+                        <i class="fas fa-user-plus mr-2"></i>Start Your Journey
+                    </a>
+                    <a href="{{ url_for('login') }}" class="px-8 py-4 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-full hover:border-blue-500 hover:text-blue-500 transform hover:-translate-y-1 transition-all duration-300 btn-3d">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 {% endif %}
 

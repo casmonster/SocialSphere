@@ -69,3 +69,9 @@ def save_avatar(form_picture):
 def save_post_image(form_picture):
     """Save and resize post image to 800x800"""
     return save_picture(form_picture, 'uploads/posts', (800, 800))
+
+def allowed_file(filename):
+    """Check if the uploaded file has an allowed extension"""
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
