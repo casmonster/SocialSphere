@@ -587,9 +587,24 @@ def view_story(story_id):
     
     current_index = user_stories.index(story) if story in user_stories else 0
     
+    # Convert stories to serializable format
+    stories_data = []
+    for s in user_stories:
+        stories_data.append({
+            'id': s.id,
+            'content': s.content,
+            'image_filename': s.image_filename,
+            'background_color': s.background_color,
+            'created_at': s.created_at.isoformat(),
+            'author': {
+                'id': s.author.id,
+                'username': s.author.username
+            }
+        })
+    
     return render_template('view_story.html', 
                          story=story, 
-                         user_stories=user_stories,
+                         user_stories=stories_data,
                          current_index=current_index)
 
 @app.route('/user_stories/<username>')

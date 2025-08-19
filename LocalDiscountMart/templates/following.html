@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>
+                <i class="fas fa-user-friends me-2"></i>
+                {{ user.username }} is Following
+            </h4>
+            <a href="{{ url_for('profile', username=user.username) }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Profile
+            </a>
+        </div>
+
+        {% if following.items %}
+        <div class="row">
+            {% for followed_user in following.items %}
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            {% if followed_user.avatar_filename %}
+                            <img src="{{ url_for('static', filename='uploads/avatars/' + followed_user.avatar_filename) }}" 
+                                 class="rounded-circle me-3" width="60" height="60" alt="Avatar">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 60px; height: 60px;">
+                                <i class="fas fa-user fa-lg text-white"></i>
+                            </div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">
+                                    <a href="{{ url_for('profile', username=followed_user.username) }}" 
+                                       class="text-decoration-none">{{ followed_user.get_full_name() }}</a>
+                                </h6>
+                                <p class="text-muted mb-1">@{{ followed_user.username }}</p>
+                                {% if followed_user.bio %}
+                                <p class="card-text small mb-2">{{ followed_user.bio[:80] }}{% if followed_user.bio|length > 80 %}...{% endif %}</p>
+                                {% endif %}
+                                <small class="text-muted">
+                                    {{ followed_user.post_count() }} posts • {{ followed_user.follower_count() }} followers
+                                </small>
+                            </div>
+                            <div class="ms-3">
+                                {% if current_user.is_authenticated and followed_user != current_user %}
+                                {% if current_user.is_following(followed_user) %}
+                                <a href="{{ url_for('unfollow', username=followed_user.username) }}" class="btn btn-sm btn-outline-primary">
+                                    Unfollow
+                                </a>
+                                {% else %}
+                                <a href="{{ url_for('follow', username=followed_user.username) }}" class="btn btn-sm btn-primary">
+                                    Follow
+                                </a>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if following.pages > 1 %}
+        <nav aria-label="Following pagination">
+            <ul class="pagination justify-content-center">
+                {% if following.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('following', username=user.username, page=following.prev_num) }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in following.iter_pages() %}
+                {% if page_num %}
+                {% if page_num != following.page %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('following', username=user.username, page=page_num) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_num }}</span>
+                </li>
+                {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if following.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('following', username=user.username, page=following.next_num) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-user-friends fa-3x text-muted mb-3"></i>
+                <h5>Not following anyone yet</h5>
+                <p class="text-muted">
+                    {% if current_user == user %}
+                    Start following people to see their posts in your feed.
+                    {% else %}
+                    {{ user.username }} isn't following anyone yet.
+                    {% endif %}
+                </p>
+                {% if current_user == user %}
+                <a href="{{ url_for('explore') }}" class="btn btn-primary">Discover People</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
