@@ -21,8 +21,87 @@
         <div class="glass-morphism rounded-2xl p-8 card-3d hover:shadow-2xl transition-all duration-300">
             <!-- User Info -->
             <div class="flex items-center mb-6">
-                <div class="w-16 h-16 bg-gradient-to-br {{ testimonial.user_avatar_color }} rounded-full flex items-center justify-center text-white font-bold text-xl">
-                    {{ testimonial.user_name[0] }}
+                <div class="w-16 h-16 rounded-full overflow-hidden shadow-lg border-2 border-white/30">
+                    {% if testimonial.id == 1 %}
+                    <!-- Emma Rodriguez - Photographer -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="50" fill="#4F46E5"/>
+                        <circle cx="50" cy="35" r="12" fill="#FDE68A"/>
+                        <path d="M30 75 Q50 60 70 75 L70 100 L30 100 Z" fill="#FDE68A"/>
+                        <circle cx="45" cy="32" r="2" fill="#1F2937"/>
+                        <circle cx="55" cy="32" r="2" fill="#1F2937"/>
+                        <path d="M47 40 Q50 42 53 40" stroke="#DC2626" stroke-width="1" fill="none"/>
+                        <path d="M35 60 Q40 50 45 60" fill="#8B5CF6"/>
+                        <path d="M55 60 Q60 50 65 60" fill="#8B5CF6"/>
+                    </svg>
+                    {% elif testimonial.id == 2 %}
+                    <!-- James Park - Business Owner -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="50" fill="#059669"/>
+                        <circle cx="50" cy="35" r="12" fill="#FEF3C7"/>
+                        <path d="M30 75 Q50 60 70 75 L70 100 L30 100 Z" fill="#FEF3C7"/>
+                        <circle cx="45" cy="32" r="2" fill="#1F2937"/>
+                        <circle cx="55" cy="32" r="2" fill="#1F2937"/>
+                        <path d="M47 40 Q50 42 53 40" stroke="#DC2626" stroke-width="1" fill="none"/>
+                        <rect x="40" y="55" width="20" height="8" fill="#1F2937" rx="2"/>
+                        <path d="M35 45 L65 45" stroke="#1F2937" stroke-width="2"/>
+                    </svg>
+                    {% elif testimonial.id == 3 %}
+                    <!-- Lisa Thompson - Travel Blogger -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="50" fill="#8B5CF6"/>
+                        <circle cx="50" cy="35" r="12" fill="#FBBF24"/>
+                        <path d="M30 75 Q50 60 70 75 L70 100 L30 100 Z" fill="#FBBF24"/>
+                        <circle cx="45" cy="32" r="2" fill="#1F2937"/>
+                        <circle cx="55" cy="32" r="2" fill="#1F2937"/>
+                        <path d="M47 40 Q50 42 53 40" stroke="#DC2626" stroke-width="1" fill="none"/>
+                        <path d="M25 28 Q30 25 35 30" fill="#F59E0B"/>
+                        <path d="M65 30 Q70 25 75 28" fill="#F59E0B"/>
+                        <circle cx="45" cy="55" r="3" fill="#EF4444"/>
+                        <circle cx="55" cy="55" r="3" fill="#EF4444"/>
+                    </svg>
+                    {% elif testimonial.id == 4 %}
+                    <!-- David Kim - Fitness Coach -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="50" fill="#DC2626"/>
+                        <circle cx="50" cy="35" r="12" fill="#D1FAE5"/>
+                        <path d="M30 75 Q50 60 70 75 L70 100 L30 100 Z" fill="#D1FAE5"/>
+                        <circle cx="45" cy="32" r="2" fill="#1F2937"/>
+                        <circle cx="55" cy="32" r="2" fill="#1F2937"/>
+                        <path d="M47 40 Q50 42 53 40" stroke="#DC2626" stroke-width="1" fill="none"/>
+                        <rect x="35" y="50" width="10" height="6" fill="#1F2937" rx="1"/>
+                        <rect x="55" y="50" width="10" height="6" fill="#1F2937" rx="1"/>
+                        <path d="M40 30 Q50 25 60 30" stroke="#1F2937" stroke-width="1" fill="none"/>
+                    </svg>
+                    {% elif testimonial.id == 5 %}
+                    <!-- Maria Garcia - Art Teacher -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="50" fill="#0891B2"/>
+                        <circle cx="50" cy="35" r="12" fill="#FCD34D"/>
+                        <path d="M30 75 Q50 60 70 75 L70 100 L30 100 Z" fill="#FCD34D"/>
+                        <circle cx="45" cy="32" r="2" fill="#1F2937"/>
+                        <circle cx="55" cy="32" r="2" fill="#1F2937"/>
+                        <path d="M47 40 Q50 42 53 40" stroke="#DC2626" stroke-width="1" fill="none"/>
+                        <circle cx="40" cy="50" r="2" fill="#EF4444"/>
+                        <circle cx="50" cy="52" r="2" fill="#10B981"/>
+                        <circle cx="60" cy="50" r="2" fill="#3B82F6"/>
+                        <path d="M35 25 Q45 20 50 25 Q55 20 65 25" fill="#92400E"/>
+                    </svg>
+                    {% elif testimonial.id == 6 %}
+                    <!-- Alex Chen - Music Producer -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="50" fill="#6366F1"/>
+                        <circle cx="50" cy="35" r="12" fill="#FEF9C3"/>
+                        <path d="M30 75 Q50 60 70 75 L70 100 L30 100 Z" fill="#FEF9C3"/>
+                        <circle cx="45" cy="32" r="2" fill="#1F2937"/>
+                        <circle cx="55" cy="32" r="2" fill="#1F2937"/>
+                        <path d="M47 40 Q50 42 53 40" stroke="#DC2626" stroke-width="1" fill="none"/>
+                        <circle cx="35" cy="55" r="4" fill="#1F2937"/>
+                        <circle cx="65" cy="55" r="4" fill="#1F2937"/>
+                        <path d="M30 55 Q35 50 40 55" stroke="#1F2937" stroke-width="2" fill="none"/>
+                        <path d="M60 55 Q65 50 70 55" stroke="#1F2937" stroke-width="2" fill="none"/>
+                    </svg>
+                    {% endif %}
                 </div>
                 <div class="ml-4 flex-1">
                     <div class="flex items-center space-x-2">
