@@ -57,6 +57,16 @@ class User(UserMixin, db.Model):
     def follow(self, user):
         if not self.is_following(user):
             self.followed.append(user)
+            
+            # Create notification for the followed user (using globals to avoid forward reference issues)
+            notification_cls = globals().get('Notification')
+            if notification_cls:
+                notification = notification_cls()
+                notification.user_id = user.id
+                notification.type = 'follow'
+                notification.message = f'{self.username} started following you'
+                notification.related_user_id = self.id
+                db.session.add(notification)
             return True
         return False
     
