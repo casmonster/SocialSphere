@@ -99,7 +99,7 @@ class User(UserMixin, db.Model):
         """Get user's active (non-expired) stories"""
         return self.stories.filter(
             Story.expires_at > datetime.utcnow(),
-            Story.is_active == True
+            Story.is_active
         ).order_by(Story.created_at.desc())
     
     def has_active_story(self):
