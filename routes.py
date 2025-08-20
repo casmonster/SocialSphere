@@ -30,15 +30,9 @@ def load_user(user_id):
 def index():
     # Check if user is authenticated
     if current_user.is_authenticated:
-        # Get posts from followed users and own posts for the feed
+        # Get posts for the user's feed (using the User model's followed_posts method)
         page = request.args.get('page', 1, type=int)
-        posts = db.session.query(Post).join(
-            followers, (followers.c.followed_id == Post.user_id)
-        ).filter(
-            followers.c.follower_id == current_user.id
-        ).union(
-            db.session.query(Post).filter(Post.user_id == current_user.id)
-        ).order_by(Post.created_at.desc()).paginate(
+        posts = current_user.followed_posts().paginate(
             page=page, per_page=10, error_out=False
         )
         
@@ -470,10 +464,12 @@ def send_message(username):
 @app.route('/stories')
 @login_required
 def stories():
-    # Get stories from followed users
-    stories = Story.query.join(followers, followers.c.followed_id == Story.author_id)\
-                        .filter(followers.c.follower_id == current_user.id)\
+    # Get stories from followed users and self
+    followed_user_ids = [user.id for user in current_user.followed.all()]
+    followed_user_ids.append(current_user.id)  # Include own stories
+    stories = Story.query.filter(Story.user_id.in_(followed_user_ids))\
                         .filter(Story.expires_at > datetime.utcnow())\
+                        .filter(Story.is_active == True)\
                         .order_by(Story.created_at.desc()).all()
     
     return render_template('stories.html', stories=stories)
@@ -499,7 +495,7 @@ def create_story():
         
         story = Story(
             content=form.content.data,
-            author_id=current_user.id,
+            user_id=current_user.id,
             image_filename=image_filename,
             background_color=form.background_color.data,
             expires_at=datetime.utcnow() + timedelta(hours=24)
@@ -579,7 +575,7 @@ def delete_post(post_id):
 def profile(username):
     user = User.query.filter_by(username=username).first_or_404()
     page = request.args.get('page', 1, type=int)
-    posts = Post.query.filter_by(author_id=user.id, is_reshare=False)\
+    posts = Post.query.filter_by(user_id=user.id, is_reshare=False)\
                      .order_by(Post.created_at.desc())\
                      .paginate(page=page, per_page=10, error_out=False)
     return render_template('profile.html', user=user, posts=posts)
