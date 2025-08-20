@@ -142,19 +142,19 @@
 </div>
 
 <script>
-const userStories = {{ user_stories | tojson }};
+const userStories = {{ user_stories | map(attribute='id') | list | tojson }};
 let currentIndex = {{ current_index }};
 
 function nextStory() {
     if (currentIndex < userStories.length - 1) {
-        const nextStoryId = userStories[currentIndex + 1].id;
+        const nextStoryId = userStories[currentIndex + 1];
         window.location.href = `/story/${nextStoryId}`;
     }
 }
 
 function previousStory() {
     if (currentIndex > 0) {
-        const prevStoryId = userStories[currentIndex - 1].id;
+        const prevStoryId = userStories[currentIndex - 1];
         window.location.href = `/story/${prevStoryId}`;
     }
 }

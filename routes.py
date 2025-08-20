@@ -414,6 +414,7 @@ def messages():
 @login_required
 def conversation(username):
     user = User.query.filter_by(username=username).first_or_404()
+    page = request.args.get('page', 1, type=int)
     
     # Get messages between current user and the target user
     messages = Message.query.filter(
@@ -421,7 +422,9 @@ def conversation(username):
             and_(Message.sender_id == current_user.id, Message.recipient_id == user.id),
             and_(Message.sender_id == user.id, Message.recipient_id == current_user.id)
         )
-    ).order_by(Message.created_at.asc()).all()
+    ).order_by(Message.created_at.desc()).paginate(
+        page=page, per_page=20, error_out=False
+    )
     
     form = CommentForm()  # Using CommentForm for messages
     return render_template('conversation.html', user=user, messages=messages, form=form)
