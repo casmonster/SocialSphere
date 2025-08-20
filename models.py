@@ -82,7 +82,7 @@ class User(UserMixin, db.Model):
         return self.username
     
     def follower_count(self):
-        return self.followers.count()
+        return db.session.query(followers).filter(followers.c.followed_id == self.id).count()
     
     def following_count(self):
         return self.followed.count()
