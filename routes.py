@@ -399,13 +399,7 @@ def messages():
     ).filter(
         or_(Message.sender_id == current_user.id, 
             Message.recipient_id == current_user.id)
-    ).group_by(
-        func.case(
-            (Message.sender_id < Message.recipient_id, 
-             func.concat(Message.sender_id, '_', Message.recipient_id)),
-            else_=func.concat(Message.recipient_id, '_', Message.sender_id)
-        )
-    ).order_by(desc('last_message_time')).all()
+    ).group_by(Message.sender_id, Message.recipient_id).order_by(desc('last_message_time')).all()
     
     conversation_users = []
     for conv in conversations:
@@ -531,7 +525,14 @@ def view_story(story_id):
         db.session.add(view)
         db.session.commit()
     
-    return render_template('view_story.html', story=story)
+    # For story navigation context
+    user_stories = Story.query.filter_by(user_id=story.user_id)\
+                             .filter(Story.expires_at > datetime.utcnow())\
+                             .order_by(Story.created_at.asc()).all()
+    
+    current_index = next((i for i, s in enumerate(user_stories) if s.id == story.id), 0)
+    
+    return render_template('view_story.html', story=story, user_stories=user_stories, current_index=current_index)
 
 @app.route('/user_stories/<username>')
 @login_required
