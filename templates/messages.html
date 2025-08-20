@@ -23,12 +23,12 @@
         {% if conversations %}
         {% for conv in conversations %}
         <div class="glass-morphism rounded-2xl hover:shadow-xl transition-all duration-300 card-3d">
-            <a href="{{ url_for('conversation', user_id=conv.user.id) }}" class="block p-6 hover:bg-white/10 rounded-2xl transition-all duration-300">
+            <a href="{{ url_for('conversation', username=conv.username) }}" class="block p-6 hover:bg-white/10 rounded-2xl transition-all duration-300">
                 <div class="flex items-center space-x-4">
                     <!-- Avatar -->
                     <div class="relative">
-                        {% if conv.user.avatar_filename %}
-                        <img src="{{ url_for('static', filename='uploads/avatars/' + conv.user.avatar_filename) }}" 
+                        {% if conv.avatar_filename %}
+                        <img src="{{ url_for('static', filename='uploads/avatars/' + conv.avatar_filename) }}" 
                              class="w-12 h-12 rounded-full object-cover border-2 border-white/30" alt="Avatar">
                         {% else %}
                         <div class="w-12 h-12 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center">
@@ -36,23 +36,18 @@
                         </div>
                         {% endif %}
                         
-                        {% if conv.unread_count > 0 %}
-                        <div class="absolute -top-1 -right-1 w-6 h-6 bg-blue-500 text-white text-xs rounded-full flex items-center justify-center animate-bounce-gentle">
-                            {{ conv.unread_count }}
-                        </div>
-                        {% endif %}
+
                     </div>
                     
                     <!-- Conversation Info -->
                     <div class="flex-1">
                         <div class="flex items-center justify-between mb-1">
-                            <h3 class="font-semibold text-gray-800 dark:text-gray-200">{{ conv.user.get_full_name() }}</h3>
-                            <span class="text-sm text-gray-500">{{ conv.last_message.created_at.strftime('%m/%d %H:%M') }}</span>
+                            <h3 class="font-semibold text-gray-800 dark:text-gray-200">{{ conv.get_full_name() }}</h3>
+                            <span class="text-sm text-gray-500">Recent</span>
                         </div>
-                        <p class="text-gray-600 dark:text-gray-400 text-sm">@{{ conv.user.username }}</p>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm">@{{ conv.username }}</p>
                         <p class="text-gray-500 text-sm mt-1 truncate">
-                            {% if conv.last_message.sender_id == current_user.id %}You: {% endif %}
-                            {{ conv.last_message.content }}
+                            Click to start conversation
                         </p>
                     </div>
                     
