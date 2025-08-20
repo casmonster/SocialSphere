@@ -520,13 +520,13 @@ def view_story(story_id):
     # Add story view if not already viewed
     existing_view = StoryView.query.filter_by(
         story_id=story_id,
-        viewer_id=current_user.id
+        user_id=current_user.id
     ).first()
     
     if not existing_view and story.user_id != current_user.id:
         view = StoryView(
             story_id=story_id,
-            viewer_id=current_user.id
+            user_id=current_user.id
         )
         db.session.add(view)
         db.session.commit()
@@ -622,7 +622,13 @@ def edit_profile():
         flash('Profile updated successfully!', 'success')
         return redirect(url_for('profile', username=current_user.username))
     
-    return render_template('edit_profile.html')
+    # Create a simple form object for the template
+    class SimpleForm:
+        def hidden_tag(self):
+            return ''
+    
+    form = SimpleForm()
+    return render_template('edit_profile.html', form=form)
 
 # Explore route
 @app.route('/explore')
