@@ -21,10 +21,32 @@
         <div class="glass-morphism rounded-2xl p-8 card-3d hover:shadow-2xl transition-all duration-300">
             <!-- User Info -->
             <div class="flex items-center mb-6">
-                <div class="w-16 h-16 rounded-full overflow-hidden shadow-lg border-2 border-white/30 bg-gradient-to-br {{ testimonial.user_avatar_color }}">
-                    <div class="w-full h-full flex items-center justify-center">
-                        <span class="text-white font-bold text-xl">{{ testimonial.user_name[0] }}</span>
-                    </div>
+                <div class="w-16 h-16 rounded-full overflow-hidden shadow-lg border-2 border-white/30">
+                    {% if testimonial.id == 1 %}
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64&q=80" 
+                             alt="Claudine" 
+                             class="w-16 h-16 rounded-full object-cover">
+                    {% elif testimonial.id == 2 %}
+                        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64&q=80" 
+                             alt="Emmanuel" 
+                             class="w-16 h-16 rounded-full object-cover">
+                    {% elif testimonial.id == 3 %}
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64&q=80" 
+                             alt="Grace" 
+                             class="w-16 h-16 rounded-full object-cover">
+                    {% elif testimonial.id == 4 %}
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64&q=80" 
+                             alt="Claudine" 
+                             class="w-16 h-16 rounded-full object-cover">
+                    {% elif testimonial.id == 5 %}
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64&q=80" 
+                             alt="Grace" 
+                             class="w-16 h-16 rounded-full object-cover">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64&q=80" 
+                             alt="Emmanuel" 
+                             class="w-16 h-16 rounded-full object-cover">
+                    {% endif %}
                 </div>
                 <div class="ml-4 flex-1">
                     <div class="flex items-center space-x-2">
