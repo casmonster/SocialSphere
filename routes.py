@@ -7,7 +7,7 @@ from flask import render_template, url_for, flash, redirect, request, jsonify, s
 from flask_login import LoginManager, login_user, current_user, logout_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
-from sqlalchemy import or_, func, desc
+from sqlalchemy import or_, func, desc, and_
 
 from app import app, db
 from models import User, Post, Like, Comment, Notification, Message, Story, StoryView, followers
@@ -32,11 +32,11 @@ def index():
         # Get posts from followed users and own posts for the feed
         page = request.args.get('page', 1, type=int)
         posts = db.session.query(Post).join(
-            followers, (followers.c.followed_id == Post.author_id)
+            followers, (followers.c.followed_id == Post.user_id)
         ).filter(
             followers.c.follower_id == current_user.id
         ).union(
-            db.session.query(Post).filter(Post.author_id == current_user.id)
+            db.session.query(Post).filter(Post.user_id == current_user.id)
         ).order_by(Post.created_at.desc()).paginate(
             page=page, per_page=10, error_out=False
         )
@@ -91,12 +91,12 @@ def login():
     if form.validate_on_submit():
         # Try to find user by username or email
         user = User.query.filter(
-            or_(User.username == form.username.data.lower(), 
-                User.email == form.username.data.lower())
+            or_(User.username == form.username_or_email.data.lower(), 
+                User.email == form.username_or_email.data.lower())
         ).first()
         
         if user and check_password_hash(user.password_hash, form.password.data):
-            login_user(user, remember=form.remember.data)
+            login_user(user)
             next_page = request.args.get('next')
             return redirect(next_page) if next_page else redirect(url_for('index'))
         else:
