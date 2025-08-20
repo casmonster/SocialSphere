@@ -212,11 +212,11 @@ def like_post(post_id):
         liked = True
         
         # Create notification
-        if post.author_id != current_user.id:
+        if post.user_id != current_user.id:
             notification = Notification(
-                user_id=post.author_id,
+                user_id=post.user_id,
                 type='like',
-                content=f'{current_user.username} liked your post',
+                message=f'{current_user.username} liked your post',
                 related_user_id=current_user.id,
                 related_post_id=post_id
             )
@@ -233,7 +233,7 @@ def reshare_post(post_id):
     
     # Check if user already reshared this post
     existing_reshare = Post.query.filter_by(
-        author_id=current_user.id,
+        user_id=current_user.id,
         original_post_id=post_id,
         is_reshare=True
     ).first()
@@ -243,7 +243,7 @@ def reshare_post(post_id):
         reshared = False
     else:
         reshare = Post(
-            author_id=current_user.id,
+            user_id=current_user.id,
             original_post_id=post_id,
             is_reshare=True
         )
@@ -251,11 +251,11 @@ def reshare_post(post_id):
         reshared = True
         
         # Create notification
-        if original_post.author_id != current_user.id:
+        if original_post.user_id != current_user.id:
             notification = Notification(
-                user_id=original_post.author_id,
+                user_id=original_post.user_id,
                 type='reshare',
-                content=f'{current_user.username} reshared your post',
+                message=f'{current_user.username} reshared your post',
                 related_user_id=current_user.id,
                 related_post_id=post_id
             )
@@ -273,17 +273,17 @@ def share_post(post_id):
     
     new_post = Post(
         content=content,
-        author_id=current_user.id,
+        user_id=current_user.id,
         shared_post_id=post_id
     )
     db.session.add(new_post)
     
     # Create notification
-    if original_post.author_id != current_user.id:
+    if original_post.user_id != current_user.id:
         notification = Notification(
-            user_id=original_post.author_id,
+            user_id=original_post.user_id,
             type='share',
-            content=f'{current_user.username} shared your post',
+            message=f'{current_user.username} shared your post',
             related_user_id=current_user.id,
             related_post_id=post_id
         )
@@ -302,17 +302,17 @@ def add_comment(post_id):
     if form.validate_on_submit():
         comment = Comment(
             content=form.content.data,
-            author_id=current_user.id,
+            user_id=current_user.id,
             post_id=post_id
         )
         db.session.add(comment)
         
         # Create notification
-        if post.author_id != current_user.id:
+        if post.user_id != current_user.id:
             notification = Notification(
-                user_id=post.author_id,
+                user_id=post.user_id,
                 type='comment',
-                content=f'{current_user.username} commented on your post',
+                message=f'{current_user.username} commented on your post',
                 related_user_id=current_user.id,
                 related_post_id=post_id
             )
@@ -343,7 +343,7 @@ def follow(username):
     notification = Notification(
         user_id=user.id,
         type='follow',
-        content=f'{current_user.username} started following you',
+        message=f'{current_user.username} started following you',
         related_user_id=current_user.id
     )
     db.session.add(notification)
@@ -450,7 +450,7 @@ def send_message(username):
         notification = Notification(
             user_id=user.id,
             type='message',
-            content=f'{current_user.username} sent you a message',
+            message=f'{current_user.username} sent you a message',
             related_user_id=current_user.id
         )
         db.session.add(notification)
@@ -523,7 +523,7 @@ def view_story(story_id):
         viewer_id=current_user.id
     ).first()
     
-    if not existing_view and story.author_id != current_user.id:
+    if not existing_view and story.user_id != current_user.id:
         view = StoryView(
             story_id=story_id,
             viewer_id=current_user.id
@@ -537,7 +537,7 @@ def view_story(story_id):
 @login_required
 def user_stories(username):
     user = User.query.filter_by(username=username).first_or_404()
-    stories = Story.query.filter_by(author_id=user.id)\
+    stories = Story.query.filter_by(user_id=user.id)\
                         .filter(Story.expires_at > datetime.utcnow())\
                         .order_by(Story.created_at.asc()).all()
     
