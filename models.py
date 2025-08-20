@@ -139,7 +139,7 @@ class Post(db.Model):
     
     # Self-referential relationship for post reshares
     original_post = db.relationship('Post', remote_side=[id], foreign_keys=[original_post_id])
-    reshares = db.relationship('Post', backref=db.backref('parent_post', remote_side=[id]), foreign_keys=[original_post_id], lazy='dynamic', cascade='all, delete-orphan', overlaps="original_post")
+    reshares = db.relationship('Post', backref=db.backref('parent_post', remote_side=[id], overlaps="original_post"), foreign_keys=[original_post_id], lazy='dynamic', cascade='all, delete-orphan', overlaps="original_post")
     
     def like_count(self):
         return self.likes.count()

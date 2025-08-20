@@ -10,7 +10,8 @@ from werkzeug.utils import secure_filename
 from sqlalchemy import or_, func, desc, and_
 
 from app import app, db
-from models import User, Post, Like, Comment, Notification, Message, Story, StoryView, followers
+from models import User, Post, Like, Comment, Notification, Message, Story, StoryView
+from models import followers
 from forms import RegistrationForm, LoginForm, PostForm, CommentForm, StoryForm, ForgotPasswordForm, ResetPasswordForm
 from utils import allowed_file
 
